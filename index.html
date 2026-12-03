@@ -30,6 +30,12 @@
         background-color: #faf7f2;
         color: #2d2a26;
       }
+      button {
+        transition: transform 110ms ease, background-color 150ms ease, opacity 150ms ease;
+      }
+      button:active:not(:disabled) {
+        transform: scale(0.96);
+      }
     </style>
   </head>
   <body class="bg-[#FAF7F2] text-[#2D2A26]">
@@ -39,7 +45,7 @@
       const { useState, useEffect, useRef } = React;
 
       // ========================================================================
-      // ИНИЦИАЛИЗАЦИЯ SUPABASE (С ПОДДЕРЖКОЙ НЕСКОЛЬКИХ УСТРОЙСТВ)
+      // ИНИЦИАЛИЗАЦИЯ SUPABASE
       // ========================================================================
       const SUPABASE_URL = window.__ENV__?.VITE_SUPABASE_URL || '';
       const SUPABASE_ANON_KEY = window.__ENV__?.VITE_SUPABASE_ANON_KEY || '';
@@ -189,7 +195,6 @@
         return `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240"><rect width="400" height="240" fill="#F9EFEA"/><circle cx="176" cy="122" r="56" fill="${accent}"/><circle cx="236" cy="136" r="38" fill="#E09F7D"/><path d="M134 110 Q176 88 218 118 M142 138 Q184 118 218 144 M166 72 Q182 122 172 172" fill="none" stroke="#FFF9F4" stroke-width="3" stroke-linecap="round"/></svg>`)}`;
       };
 
-      // Генерация обложки будущего изделия (для проектов и досок)
       const generateFutureItemCover = ({ title = '', category = '', color = '' }) => {
         const accent = resolveAccentFromColorText(color || title, '#C85A32');
         const cleanTitle = (title || 'Будущее изделие').slice(0, 32).replace(/[<>&"]/g, '');
@@ -410,6 +415,7 @@
 
         const handleSubmit = async (e) => {
           e.preventDefault();
+          if (loading) return;
           setLoading(true);
           setMsg(null);
           try {
@@ -432,6 +438,7 @@
         };
 
         const handleResetPassword = async () => {
+          if (loading) return;
           if (!email.trim()) {
             setMsg({
               type: 'err',
@@ -459,6 +466,7 @@
 
         const handleUpdateNewPassword = async (e) => {
           e.preventDefault();
+          if (loading) return;
           if (newPassword.length < 6) {
             setMsg({ type: 'err', text: 'Минимум 6 символов.' });
             return;
@@ -528,7 +536,7 @@
                   <button
                     type="submit"
                     disabled={loading}
-                    className="w-full py-3 rounded-xl bg-[#C85A32] hover:bg-[#B24C27] text-white text-sm font-bold shadow-sm transition"
+                    className="w-full py-3 rounded-xl bg-[#C85A32] hover:bg-[#B24C27] disabled:opacity-50 text-white text-sm font-bold shadow-sm transition"
                   >
                     {loading ? 'Сохранение...' : 'Сохранить пароль'}
                   </button>
@@ -642,7 +650,7 @@
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full py-3 rounded-xl bg-[#C85A32] hover:bg-[#B24C27] text-white text-sm font-bold shadow-sm transition"
+                  className="w-full py-3 rounded-xl bg-[#C85A32] hover:bg-[#B24C27] disabled:opacity-50 text-white text-sm font-bold shadow-sm transition"
                 >
                   {loading ? 'Выполняется...' : isRegister ? 'Зарегистрироваться' : 'Войти'}
                 </button>
@@ -815,9 +823,32 @@
         const [isSyncing, setIsSyncing] = useState(false);
 
         const [activeTab, setActiveTab] = useState('projects');
+        const [returnTabAfterSave, setReturnTabAfterSave] = useState('projects');
 
-        // Переключатель автозаполнения в карточках (по умолчанию включён)
         const [autoFillEnabled, setAutoFillEnabled] = useState(true);
+
+        // Защита от повторного сохранения при быстром нажатии на кнопку
+        const [isSavingAction, setIsSavingAction] = useState(false);
+        const saveLockRef = useRef(false);
+
+        const runOnce = async (fn) => {
+          if (saveLockRef.current) return;
+          saveLockRef.current = true;
+          setIsSavingAction(true);
+          try {
+            await fn();
+          } finally {
+            saveLockRef.current = false;
+            setIsSavingAction(false);
+          }
+        };
+
+        const openTabFromCurrent = (targetTab) => {
+          if (activeTab !== targetTab) {
+            setReturnTabAfterSave(activeTab);
+          }
+          setActiveTab(targetTab);
+        };
 
         const [materials, setMaterials] = useState([]);
         const [projects, setProjects] = useState([]);
@@ -922,34 +953,26 @@
             if (ev === 'PASSWORD_RECOVERY') {
               setIsPasswordRecovery(true);
             }
-            setSession(s);
+            setSession((prev) => {
+              const prevId = prev?.user?.id || null;
+              const nextId = s?.user?.id || null;
+              if (prevId !== nextId && s?.user) {
+                loadLocalUserState(s.user.id);
+                fetchCloudData(s.user);
+              }
+              return s;
+            });
             setAuthLoading(false);
-            if (s?.user) {
-              loadLocalUserState(s.user.id);
-              fetchCloudData(s.user);
-            }
           });
-
-          const handleVisibilitySync = () => {
-            if (document.visibilityState === 'visible') {
-              supabase.auth.getSession().then(({ data: { session: freshSession } }) => {
-                if (freshSession?.user) {
-                  fetchCloudData(freshSession.user);
-                }
-              });
-            }
-          };
-          document.addEventListener('visibilitychange', handleVisibilitySync);
 
           return () => {
             mounted = false;
             subscription.unsubscribe();
-            document.removeEventListener('visibilitychange', handleVisibilitySync);
           };
         }, []);
 
         const fetchCloudData = async (user) => {
-          if (!supabase || !user) return;
+          if (!supabase || !user || isSyncing) return;
           setIsSyncing(true);
           const userId = user.id;
           const defaultAvatar = getDefaultFluffyForUser(user.email || userId);
@@ -1111,10 +1134,12 @@
         const [profileFormCategory, setProfileFormCategory] = useState(CRAFT_CATEGORIES[0]);
         const [profileFormAvatar, setProfileFormAvatar] = useState(FLUFFY_AVATARS[0].url);
         const [profileAvatarBlob, setProfileAvatarBlob] = useState(null);
-        const [profileSaving, setProfileSaving] = useState(false);
         const avatarInputRef = useRef(null);
 
         const openProfileTab = () => {
+          if (activeTab !== 'profile') {
+            setReturnTabAfterSave(activeTab);
+          }
           setProfileFormName(localProfile.display_name || '');
           setProfileFormBio(localProfile.bio || '');
           setProfileFormCategory(localProfile.favorite_category || CRAFT_CATEGORIES[0]);
@@ -1135,62 +1160,62 @@
           }
         };
 
-        const handleSaveProfile = async (e) => {
+        const handleSaveProfile = (e) => {
           e.preventDefault();
-          setProfileSaving(true);
-
-          let finalAvatarUrl = profileFormAvatar || FLUFFY_AVATARS[0].url;
-          if (supabase && session?.user && profileAvatarBlob) {
-            try {
-              const path = `${session.user.id}/avatar_${Date.now()}.jpg`;
-              const { error } = await supabase.storage
-                .from('workshop-photos')
-                .upload(path, profileAvatarBlob, { contentType: 'image/jpeg', upsert: true });
-              if (!error) {
-                const { data } = supabase.storage.from('workshop-photos').getPublicUrl(path);
-                finalAvatarUrl = data.publicUrl;
-              }
-            } catch {}
-          }
-
-          const updatedLocal = {
-            display_name: profileFormName.trim(),
-            bio: profileFormBio.trim(),
-            favorite_category: profileFormCategory,
-            avatar_url: finalAvatarUrl
-          };
-          setLocalProfile(updatedLocal);
-          setNewProjCategory(profileFormCategory);
-          setProfileAvatarBlob(null);
-
-          if (supabase && session?.user) {
-            try {
-              const { data } = await supabase
-                .from('user_profiles')
-                .upsert([
-                  {
-                    id: session.user.id,
-                    display_name: updatedLocal.display_name,
-                    bio: updatedLocal.bio,
-                    favorite_category: updatedLocal.favorite_category,
-                    avatar_url: finalAvatarUrl,
-                    updated_at: new Date().toISOString()
-                  }
-                ])
-                .select()
-                .maybeSingle();
-              if (data) setUserProfile(data);
-            } catch (err) {
-              console.error(err);
+          runOnce(async () => {
+            let finalAvatarUrl = profileFormAvatar || FLUFFY_AVATARS[0].url;
+            if (supabase && session?.user && profileAvatarBlob) {
+              try {
+                const path = `${session.user.id}/avatar_${Date.now()}.jpg`;
+                const { error } = await supabase.storage
+                  .from('workshop-photos')
+                  .upload(path, profileAvatarBlob, { contentType: 'image/jpeg', upsert: true });
+                if (!error) {
+                  const { data } = supabase.storage.from('workshop-photos').getPublicUrl(path);
+                  finalAvatarUrl = data.publicUrl;
+                }
+              } catch {}
             }
-          }
 
-          setProfileSaving(false);
-          showToast('Профиль сохранён');
+            const updatedLocal = {
+              display_name: profileFormName.trim(),
+              bio: profileFormBio.trim(),
+              favorite_category: profileFormCategory,
+              avatar_url: finalAvatarUrl
+            };
+            setLocalProfile(updatedLocal);
+            setNewProjCategory(profileFormCategory);
+            setProfileAvatarBlob(null);
+
+            if (supabase && session?.user) {
+              try {
+                const { data } = await supabase
+                  .from('user_profiles')
+                  .upsert([
+                    {
+                      id: session.user.id,
+                      display_name: updatedLocal.display_name,
+                      bio: updatedLocal.bio,
+                      favorite_category: updatedLocal.favorite_category,
+                      avatar_url: finalAvatarUrl,
+                      updated_at: new Date().toISOString()
+                    }
+                  ])
+                  .select()
+                  .maybeSingle();
+                if (data) setUserProfile(data);
+              } catch (err) {
+                console.error(err);
+              }
+            }
+
+            showToast('Профиль сохранён');
+            setActiveTab(returnTabAfterSave || 'projects');
+          });
         };
 
         // ====================================================================
-        // СОЗДАНИЕ ПРОЕКТА (СВОЯ КАРТИНКА ИЛИ ГЕНЕРАЦИЯ ОБЛОЖКИ БУДУЩЕГО ИЗДЕЛИЯ)
+        // СОЗДАНИЕ ПРОЕКТА И УПРАВЛЕНИЕ ЭТАПАМИ
         // ====================================================================
         const [isCreatingProject, setIsCreatingProject] = useState(false);
         const [projectFilter, setProjectFilter] = useState('Все');
@@ -1303,60 +1328,62 @@
           }
         };
 
-        const handleCreateProject = async (e) => {
+        const handleCreateProject = (e) => {
           e.preventDefault();
           if (!newProjTitle.trim()) return;
+          runOnce(async () => {
+            const finalCover =
+              newProjCover ||
+              generateFutureItemCover({
+                title: newProjTitle.trim(),
+                category: newProjCategory
+              });
 
-          const finalCover =
-            newProjCover ||
-            generateFutureItemCover({
+            const newProject = {
+              id: 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
               title: newProjTitle.trim(),
-              category: newProjCategory
-            });
+              type: newProjCategory,
+              status: newProjStatus,
+              goal: newProjGoal.trim(),
+              coverUrl: finalCover,
+              materialIds: [],
+              steps: draftSteps,
+              photos: []
+            };
 
-          const newProject = {
-            id: 'p_' + Date.now(),
-            title: newProjTitle.trim(),
-            type: newProjCategory,
-            status: newProjStatus,
-            goal: newProjGoal.trim(),
-            coverUrl: finalCover,
-            materialIds: [],
-            steps: draftSteps,
-            photos: []
-          };
-
-          if (supabase && session?.user) {
-            try {
-              const { data } = await supabase
-                .from('projects')
-                .insert([
-                  {
-                    user_id: session.user.id,
-                    title: newProject.title,
-                    type: newProject.type,
-                    status: newProject.status,
-                    goal: newProject.goal,
-                    material_ids: [],
-                    steps: newProject.steps,
-                    photos: []
-                  }
-                ])
-                .select()
-                .single();
-              if (data) newProject.id = data.id;
-            } catch (err) {
-              console.error(err);
+            if (supabase && session?.user) {
+              try {
+                const { data } = await supabase
+                  .from('projects')
+                  .insert([
+                    {
+                      user_id: session.user.id,
+                      title: newProject.title,
+                      type: newProject.type,
+                      status: newProject.status,
+                      goal: newProject.goal,
+                      material_ids: [],
+                      steps: newProject.steps,
+                      photos: []
+                    }
+                  ])
+                  .select()
+                  .single();
+                if (data) newProject.id = data.id;
+              } catch (err) {
+                console.error(err);
+              }
             }
-          }
 
-          setProjects((prev) => [newProject, ...prev]);
-          setNewProjTitle('');
-          setNewProjGoal('');
-          setNewProjCover('');
-          setDraftSteps([]);
-          setIsCreatingProject(false);
-          showToast('Проект создан');
+            setProjects((prev) => [newProject, ...prev]);
+            setNewProjTitle('');
+            setNewProjGoal('');
+            setNewProjCover('');
+            setDraftSteps([]);
+            setIsCreatingProject(false);
+            showToast('Проект сохранён');
+            setActiveTab('projects');
+          });
         };
 
         const updateProjectSteps = (projectId, updaterFn) => {
@@ -1522,7 +1549,7 @@
               }
             }
             await updateMaterialDetails(openedMaterial.id, { photoUrl: finalPhotoUrl });
-            showToast('Фото материала обновлено');
+            showToast('Фото обновлено');
           } catch {
             showToast('Не удалось загрузить фото');
           }
@@ -1544,7 +1571,7 @@
         };
 
         // ====================================================================
-        // СКАНЕР ПО ФОТО (АВТООПРЕДЕЛЕНИЕ + ГАЛОЧКА АВТОЗАПОЛНЕНИЯ)
+        // СКАНЕР ПО ФОТО (ОДНО СОХРАНЕНИЕ = ОДНА ЗАПИСЬ + ВОЗВРАТ В МАТЕРИАЛЫ)
         // ====================================================================
         const [scanPreview, setScanPreview] = useState(null);
         const [scannedBlob, setScannedBlob] = useState(null);
@@ -1629,92 +1656,93 @@
           runAiScan(compressed.dataUrl, compressed);
         };
 
-        const handleSaveMaterial = async (e) => {
+        const handleSaveMaterial = (e) => {
           e.preventDefault();
           if (!scannedForm?.name.trim()) return;
-
-          let finalPhotoUrl = scanPreview || '';
-          if (supabase && session?.user && scannedBlob) {
-            try {
-              const path = `${session.user.id}/${Date.now()}.jpg`;
-              const { error } = await supabase.storage
-                .from('workshop-photos')
-                .upload(path, scannedBlob, { contentType: 'image/jpeg' });
-              if (!error) {
-                const { data } = supabase.storage.from('workshop-photos').getPublicUrl(path);
-                finalPhotoUrl = data.publicUrl;
-              }
-            } catch {}
-          }
-
-          const cleanLocation = (scannedForm.location || '').trim();
-          if (cleanLocation) registerStoragePlace(cleanLocation);
-
-          const cleanBoard = (scannedForm.board || '').trim();
-          if (cleanBoard && !itemBoards.includes(cleanBoard)) {
-            setItemBoards((prev) => [...prev, cleanBoard]);
-          }
-
-          const newId = 'm_' + Date.now();
-          const personalizedCover = createPersonalizedMaterialCover({
-            name: scannedForm.name.trim(),
-            category: scannedForm.category,
-            color: scannedForm.color || '',
-            seed: newId
-          });
-
-          if (supabase && session?.user) {
-            const { data } = await supabase
-              .from('materials')
-              .insert([
-                {
-                  user_id: session.user.id,
-                  name: scannedForm.name.trim(),
-                  category: scannedForm.category,
-                  quantity: Number(scannedForm.quantity) || 1,
-                  unit: scannedForm.unit || 'шт.',
-                  location: cleanLocation,
-                  color: scannedForm.color || '',
-                  image_url: finalPhotoUrl,
-                  tags: scannedForm.tags || []
+          runOnce(async () => {
+            let finalPhotoUrl = scanPreview || '';
+            if (supabase && session?.user && scannedBlob) {
+              try {
+                const path = `${session.user.id}/${Date.now()}.jpg`;
+                const { error } = await supabase.storage
+                  .from('workshop-photos')
+                  .upload(path, scannedBlob, { contentType: 'image/jpeg' });
+                if (!error) {
+                  const { data } = supabase.storage.from('workshop-photos').getPublicUrl(path);
+                  finalPhotoUrl = data.publicUrl;
                 }
-              ])
-              .select()
-              .single();
-            if (data) newId = data.id;
-          }
+              } catch {}
+            }
 
-          setMaterials((prev) => [
-            {
-              id: newId,
+            const cleanLocation = (scannedForm.location || '').trim();
+            if (cleanLocation) registerStoragePlace(cleanLocation);
+
+            const cleanBoard = (scannedForm.board || '').trim();
+            if (cleanBoard && !itemBoards.includes(cleanBoard)) {
+              setItemBoards((prev) => [...prev, cleanBoard]);
+            }
+
+            const newId = 'm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5);
+            const personalizedCover = createPersonalizedMaterialCover({
               name: scannedForm.name.trim(),
               category: scannedForm.category,
-              quantity: Number(scannedForm.quantity) || 1,
-              unit: scannedForm.unit || 'шт.',
-              location: cleanLocation,
-              board: cleanBoard,
               color: scannedForm.color || '',
-              coverUrl: personalizedCover,
-              photoUrl: finalPhotoUrl,
-              tags: scannedForm.tags || []
-            },
-            ...prev
-          ]);
+              seed: newId
+            });
 
-          setScanPreview(null);
-          setScannedBlob(null);
-          setScannedForm({
-            name: '',
-            category: 'Текстиль и пряжа',
-            color: '',
-            quantity: 1,
-            unit: 'шт.',
-            location: '',
-            board: '',
-            tags: []
+            if (supabase && session?.user) {
+              const { data } = await supabase
+                .from('materials')
+                .insert([
+                  {
+                    user_id: session.user.id,
+                    name: scannedForm.name.trim(),
+                    category: scannedForm.category,
+                    quantity: Number(scannedForm.quantity) || 1,
+                    unit: scannedForm.unit || 'шт.',
+                    location: cleanLocation,
+                    color: scannedForm.color || '',
+                    image_url: finalPhotoUrl,
+                    tags: scannedForm.tags || []
+                  }
+                ])
+                .select()
+                .single();
+              if (data) newId = data.id;
+            }
+
+            setMaterials((prev) => [
+              {
+                id: newId,
+                name: scannedForm.name.trim(),
+                category: scannedForm.category,
+                quantity: Number(scannedForm.quantity) || 1,
+                unit: scannedForm.unit || 'шт.',
+                location: cleanLocation,
+                board: cleanBoard,
+                color: scannedForm.color || '',
+                coverUrl: personalizedCover,
+                photoUrl: finalPhotoUrl,
+                tags: scannedForm.tags || []
+              },
+              ...prev
+            ]);
+
+            setScanPreview(null);
+            setScannedBlob(null);
+            setScannedForm({
+              name: '',
+              category: 'Текстиль и пряжа',
+              color: '',
+              quantity: 1,
+              unit: 'шт.',
+              location: '',
+              board: '',
+              tags: []
+            });
+            showToast('Материал сохранён');
+            setActiveTab('materials');
           });
-          showToast('Материал добавлен в «Мои материалы»');
-          setActiveTab('materials');
         };
 
         // ====================================================================
@@ -1754,7 +1782,7 @@
         };
 
         // ====================================================================
-        // МОИ МК И ВИТРИНА МК (АНАЛИЗ ССЫЛОК + АВТОЗАПОЛНЕНИЕ)
+        // МОИ МК И ВИТРИНА МК (ОДНО СОХРАНЕНИЕ = ОДНА ЗАПИСЬ)
         // ====================================================================
         const [mcTitle, setMcTitle] = useState('');
         const [mcAuthor, setMcAuthor] = useState('');
@@ -1765,15 +1793,11 @@
 
         const handleMcUrlChange = (val) => {
           setMcUrl(val);
-          if (autoFillEnabled && val.trim()) {
-            let suggestedAuthor = mcAuthor;
-            if (!suggestedAuthor) {
-              try {
-                const host = new URL(val.trim()).hostname.replace(/^www\./, '');
-                suggestedAuthor = host;
-              } catch {}
-            }
-            setMcAuthor(suggestedAuthor);
+          if (autoFillEnabled && val.trim() && !mcAuthor) {
+            try {
+              const host = new URL(val.trim()).hostname.replace(/^www\./, '');
+              setMcAuthor(host);
+            } catch {}
           }
         };
 
@@ -1789,33 +1813,36 @@
         const handleAddUserMasterclass = (e) => {
           e.preventDefault();
           if (!mcTitle.trim()) return;
-          const cover =
-            mcCustomCover ||
-            buildMasterclassPreview({
-              title: mcTitle.trim(),
-              author: mcAuthor.trim(),
-              url: mcUrl.trim()
-            });
+          runOnce(() => {
+            const cover =
+              mcCustomCover ||
+              buildMasterclassPreview({
+                title: mcTitle.trim(),
+                author: mcAuthor.trim(),
+                url: mcUrl.trim()
+              });
 
-          setMasterclasses((prev) => [
-            {
-              id: 'mc_' + Date.now(),
-              title: mcTitle.trim(),
-              author: mcAuthor.trim(),
-              url: mcUrl.trim(),
-              notes: mcNotes.trim(),
-              fileName: mcFileName,
-              coverUrl: cover
-            },
-            ...prev
-          ]);
-          setMcTitle('');
-          setMcAuthor('');
-          setMcUrl('');
-          setMcNotes('');
-          setMcFileName('');
-          setMcCustomCover('');
-          showToast('Мастер-класс добавлен в «Мои МК»');
+            setMasterclasses((prev) => [
+              {
+                id: 'mc_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+                title: mcTitle.trim(),
+                author: mcAuthor.trim(),
+                url: mcUrl.trim(),
+                notes: mcNotes.trim(),
+                fileName: mcFileName,
+                coverUrl: cover
+              },
+              ...prev
+            ]);
+            setMcTitle('');
+            setMcAuthor('');
+            setMcUrl('');
+            setMcNotes('');
+            setMcFileName('');
+            setMcCustomCover('');
+            showToast('Мастер-класс сохранён');
+            setActiveTab('masterclasses');
+          });
         };
 
         // ====================================================================
@@ -1823,6 +1850,26 @@
         // ====================================================================
         const [newShopName, setNewShopName] = useState('');
         const [newShopReason, setNewShopReason] = useState('');
+
+        const handleAddShopItem = (e) => {
+          e.preventDefault();
+          if (!newShopName.trim()) return;
+          runOnce(() => {
+            setShoppingList((prev) => [
+              {
+                id: 'sh_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+                name: newShopName.trim(),
+                reason: newShopReason.trim(),
+                bought: false
+              },
+              ...prev
+            ]);
+            setNewShopName('');
+            setNewShopReason('');
+            showToast('Добавлено в покупки');
+            setActiveTab('shopping');
+          });
+        };
 
         // ====================================================================
         // ТРЕКЕР БЕЗ ПОКУПОК
@@ -1944,7 +1991,7 @@
 
                   <button
                     type="button"
-                    onClick={() => setActiveTab('nobuy')}
+                    onClick={() => openTabFromCurrent('nobuy')}
                     className="hidden sm:inline-flex px-3 py-1.5 rounded-xl text-xs font-semibold border bg-[#EEF4F0] border-[#5B7065]/40 text-[#3E5247]"
                   >
                     🛡️ Без покупок: {noBuyCount}/{noBuyTracker.goalDays} дн.
@@ -1952,7 +1999,7 @@
 
                   <button
                     type="button"
-                    onClick={() => setActiveTab('scanner')}
+                    onClick={() => openTabFromCurrent('scanner')}
                     className="bg-[#C85A32] hover:bg-[#B24C27] text-white text-xs sm:text-sm font-semibold px-3 py-2 rounded-xl shadow-sm"
                   >
                     📷 По фото
@@ -2147,22 +2194,20 @@
                     </div>
 
                     <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
-                      {isSupabaseConfigured && session?.user && (
-                        <button
-                          type="button"
-                          onClick={() => fetchCloudData(session.user)}
-                          className="px-3.5 py-2 rounded-xl bg-[#F5F0E6] text-xs font-semibold text-[#5C5449]"
-                        >
-                          ↻ Синхронизировать с облаком
-                        </button>
-                      )}
+                      <button
+                        type="button"
+                        onClick={() => setActiveTab(returnTabAfterSave || 'projects')}
+                        className="px-4 py-2 rounded-xl bg-[#F5F0E6] text-xs font-semibold text-[#5C5449]"
+                      >
+                        Назад
+                      </button>
 
                       <button
                         type="submit"
-                        disabled={profileSaving}
-                        className="px-6 py-2.5 rounded-xl bg-[#C85A32] hover:bg-[#B24C27] text-white text-xs sm:text-sm font-bold shadow-sm ml-auto"
+                        disabled={isSavingAction}
+                        className="px-6 py-2.5 rounded-xl bg-[#C85A32] hover:bg-[#B24C27] disabled:opacity-50 text-white text-xs sm:text-sm font-bold shadow-sm"
                       >
-                        {profileSaving ? 'Сохранение...' : 'Сохранить'}
+                        {isSavingAction ? 'Сохранение...' : 'Сохранить'}
                       </button>
                     </div>
                   </form>
@@ -2289,7 +2334,6 @@
                         </div>
                       </div>
 
-                      {/* ОБЛОЖКА БУДУЩЕГО ИЗДЕЛИЯ: СВОЯ КАРТИНКА ИЛИ ГЕНЕРАЦИЯ */}
                       <div className="bg-[#FAF7F2] p-4 rounded-2xl border border-[#EFE8DC] space-y-3">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <span className="text-xs font-bold text-[#5C5449]">
@@ -2396,9 +2440,10 @@
                         </button>
                         <button
                           type="submit"
-                          className="px-5 py-2.5 rounded-xl bg-[#C85A32] hover:bg-[#B24C27] text-white text-xs sm:text-sm font-bold"
+                          disabled={isSavingAction}
+                          className="px-5 py-2.5 rounded-xl bg-[#C85A32] hover:bg-[#B24C27] disabled:opacity-50 text-white text-xs sm:text-sm font-bold"
                         >
-                          Сохранить
+                          {isSavingAction ? 'Сохранение...' : 'Сохранить'}
                         </button>
                       </div>
                     </form>
@@ -2693,7 +2738,6 @@
                     </div>
                   )}
 
-                  {/* МОДАЛЬНОЕ ОКНО КАРТОЧКИ МАТЕРИАЛА */}
                   {openedMaterial && (
                     <div
                       onClick={() => setOpenedMaterialId(null)}
@@ -2719,7 +2763,7 @@
 
                           <div className="space-y-2">
                             {openedMaterial.photoUrl ? (
-                              <div className="rounded-2xl overflow-hidden border border-[#E8E0D4] bg-[#FAF7F2]">
+                              <div className="relative rounded-2xl overflow-hidden border border-[#E8E0D4] bg-[#FAF7F2]">
                                 <img
                                   src={openedMaterial.photoUrl}
                                   alt={openedMaterial.name}
@@ -3025,9 +3069,10 @@
                     />
                     <button
                       type="submit"
-                      className="w-full py-2.5 rounded-xl bg-[#C85A32] text-white text-sm font-bold"
+                      disabled={isSavingAction}
+                      className="w-full py-2.5 rounded-xl bg-[#C85A32] hover:bg-[#B24C27] disabled:opacity-50 text-white text-sm font-bold"
                     >
-                      Сохранить МК
+                      {isSavingAction ? 'Сохранение...' : 'Сохранить'}
                     </button>
                   </form>
 
@@ -3125,7 +3170,7 @@
                             onClick={() => {
                               setMasterclasses((prev) => [
                                 {
-                                  id: 'mc_' + Date.now(),
+                                  id: 'mc_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
                                   title: item.title,
                                   author: item.studio,
                                   url: item.url,
@@ -3345,9 +3390,10 @@
 
                         <button
                           type="submit"
-                          className="w-full py-2.5 rounded-xl bg-[#5B7065] text-white text-sm font-bold"
+                          disabled={isSavingAction}
+                          className="w-full py-2.5 rounded-xl bg-[#5B7065] hover:bg-[#4B5E54] disabled:opacity-50 text-white text-sm font-bold"
                         >
-                          Сохранить в «Мои материалы»
+                          {isSavingAction ? 'Сохранение...' : 'Сохранить'}
                         </button>
                       </form>
                     )}
@@ -3359,22 +3405,7 @@
               {activeTab === 'shopping' && (
                 <div className="max-w-3xl mx-auto space-y-4">
                   <form
-                    onSubmit={(e) => {
-                      e.preventDefault();
-                      if (!newShopName.trim()) return;
-                      setShoppingList((prev) => [
-                        {
-                          id: 'sh_' + Date.now(),
-                          name: newShopName.trim(),
-                          reason: newShopReason.trim(),
-                          bought: false
-                        },
-                        ...prev
-                      ]);
-                      setNewShopName('');
-                      setNewShopReason('');
-                      showToast('Добавлено в покупки');
-                    }}
+                    onSubmit={handleAddShopItem}
                     className="bg-white p-4 rounded-2xl border border-[#E8E0D4] flex flex-col sm:flex-row gap-2"
                   >
                     <input
@@ -3393,9 +3424,10 @@
                     />
                     <button
                       type="submit"
-                      className="px-4 py-2 rounded-xl bg-[#C85A32] text-white text-xs font-bold"
+                      disabled={isSavingAction}
+                      className="px-4 py-2 rounded-xl bg-[#C85A32] disabled:opacity-50 text-white text-xs font-bold"
                     >
-                      + Добавить
+                      {isSavingAction ? '...' : '+ Добавить'}
                     </button>
                   </form>
 
