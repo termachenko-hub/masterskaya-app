@@ -445,7 +445,7 @@
     const SUPABASE_URL = window.SUPABASE_URL || "https://rnficwnpryplzoknmdgm.supabase.co";
     const SUPABASE_ANON_KEY = window.SUPABASE_ANON_KEY || "YOUR_SUPABASE_ANON_KEY";
 
-    // Опционально: эндпоинт генерации изображений (если задан, вызывается POST с { prompt, title, item })
+    // Опционально: эндпоинт генерации изображений (если задан, вызывается POST с { prompt, title, materials, noSchematic })
     // Если не задан, строится подробный реалистичный рендер на <canvas> по формулировке названия изделия.
     const IMAGE_GEN_ENDPOINT = window.IMAGE_GEN_ENDPOINT || "";
 
@@ -470,7 +470,8 @@
       itemBoards: [],
       storagePlaces: [],
       ideas: [],
-      ideaImages: {} // без лимитов: хранит массив/последнее изображение по id идеи
+      ideaImages: {}, // без лимитов: хранит массив сгенерированных вариантов по id идеи
+      generatingIdeaId: null
     };
 
     function cacheKey(name) {
@@ -544,7 +545,7 @@
         badge.textContent = state.user.email || state.user.id;
         logoutBtn.style.display = "inline-block";
         loadLocalCache();
-        if (!state.ideas.length) buildIdeasFromStock();
+        if (!state.ideas.length) buildIdeasFromOpenSources();
         renderAll();
         syncAllFromCloud();
       } else {
@@ -599,7 +600,7 @@
           await upsertProfile();
         }
 
-        buildIdeasFromStock(document.getElementById("ideaTopicFilter").value.trim());
+        buildIdeasFromOpenSources(document.getElementById("ideaTopicFilter").value.trim());
         saveLocalCache();
         renderAll();
         setStatus("Синхронизировано · " + new Date().toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" }));
@@ -651,7 +652,7 @@
       }
       state.materials.unshift(data);
       e.target.reset();
-      buildIdeasFromStock(document.getElementById("ideaTopicFilter").value.trim());
+      buildIdeasFromOpenSources(document.getElementById("ideaTopicFilter").value.trim());
       saveLocalCache();
       renderMaterials();
       renderIdeas();
@@ -665,7 +666,7 @@
         return;
       }
       state.materials = state.materials.filter((m) => m.id !== id);
-      buildIdeasFromStock(document.getElementById("ideaTopicFilter").value.trim());
+      buildIdeasFromOpenSources(document.getElementById("ideaTopicFilter").value.trim());
       saveLocalCache();
       renderMaterials();
       renderIdeas();
@@ -854,7 +855,7 @@
       }
     ];
 
-    function buildIdeasFromStock(topicFilter = "") {
+    function buildIdeasFromOpenSources(topicFilter = "") {
       const mats = state.materials;
       const lowerFilter = topicFilter.toLowerCase();
 
@@ -926,47 +927,55 @@
 
     // Генерация БЕЗ лимитов на количество вызовов для одной идеи
     async function generateIdeaImage(ideaId) {
+      if (state.generatingIdeaId === ideaId) return;
       const idea = state.ideas.find((i) => i.id === ideaId);
       if (!idea) return;
+
+      state.generatingIdeaId = ideaId;
+      renderIdeas();
 
       const prompt = buildDetailedPrompt(idea);
       setStatus(`Генерируем изображение: ${idea.title}...`);
 
-      let dataUrl = "";
-      if (IMAGE_GEN_ENDPOINT) {
-        try {
-          const resp = await fetch(IMAGE_GEN_ENDPOINT, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              title: idea.title,
-              prompt,
-              materials: idea.usedMaterials,
-              noSchematic: true
-            })
-          });
-          if (resp.ok) {
-            const payload = await resp.json();
-            dataUrl = payload.imageUrl || payload.image || "";
+      try {
+        let dataUrl = "";
+        if (IMAGE_GEN_ENDPOINT) {
+          try {
+            const resp = await fetch(IMAGE_GEN_ENDPOINT, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                title: idea.title,
+                prompt,
+                materials: idea.usedMaterials,
+                noSchematic: true
+              })
+            });
+            if (resp.ok) {
+              const payload = await resp.json();
+              dataUrl = payload.imageUrl || payload.image || "";
+            }
+          } catch (err) {
+            console.warn("External image endpoint fallback:", err);
           }
-        } catch (err) {
-          console.warn("External image endpoint fallback:", err);
         }
+
+        if (!dataUrl) {
+          dataUrl = renderDetailedCanvasArtwork(idea, prompt);
+        }
+
+        const prevList = Array.isArray(state.ideaImages[ideaId]) ? state.ideaImages[ideaId] : [];
+        state.ideaImages[ideaId] = [
+          { url: dataUrl, prompt, createdAt: Date.now() },
+          ...prevList
+        ];
+
+        saveLocalCache();
+        setStatus("Изображение готово (лимит отключён)");
+      } finally {
+        state.generatingIdeaId = null;
+        renderIdeas();
       }
-
-      if (!dataUrl) {
-        dataUrl = renderDetailedCanvasArtwork(idea, prompt);
-      }
-
-      const prevList = Array.isArray(state.ideaImages[ideaId]) ? state.ideaImages[ideaId] : [];
-      state.ideaImages[ideaId] = [
-        { url: dataUrl, prompt, createdAt: Date.now() },
-        ...prevList
-      ];
-
-      saveLocalCache();
-      renderIdeas();
-      setStatus("Изображение готово (лимит отключён)");
     }
 
     function renderDetailedCanvasArtwork(idea, prompt) {
@@ -1054,6 +1063,7 @@
         const imgs = state.ideaImages[idea.id] || [];
         const latest = imgs[0];
         const promptText = buildDetailedPrompt(idea);
+        const isBusy = state.generatingIdeaId === idea.id;
 
         return `
           <div class="card">
@@ -1065,8 +1075,8 @@
             </div>
             <div class="prompt-box"><strong>Промпт:</strong> ${escapeHtml(promptText)}</div>
             <div class="row" style="justify-content:space-between;">
-              <button class="primary" onclick="generateIdeaImage('${idea.id}')">
-                ${latest ? "Сгенерировать ещё вариант" : "Сгенерировать изображение"}
+              <button class="primary" ${isBusy ? "disabled" : ""} onclick="generateIdeaImage('${idea.id}')">
+                ${isBusy ? "Генерация..." : (latest ? "Сгенерировать ещё вариант" : "Сгенерировать изображение")}
               </button>
               <span class="muted">Вариантов: ${imgs.length} (без лимита)</span>
             </div>
@@ -1077,7 +1087,7 @@
 
     document.getElementById("generateIdeasBtn").addEventListener("click", () => {
       const topic = document.getElementById("ideaTopicFilter").value.trim();
-      buildIdeasFromStock(topic);
+      buildIdeasFromOpenSources(topic);
       saveLocalCache();
       renderIdeas();
     });
