@@ -1,0 +1,1372 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Мастерская — Учет материалов по фото, проекты и МК</title>
+
+    <!-- ================================================================== -->
+    <!-- НАСТРОЙКИ ПОДКЛЮЧЕНИЯ К ВАШЕМУ SUPABASE (ВПИШИТЕ СВОЙ ANON KEY)     -->
+    <!-- ================================================================== -->
+    <script>
+      window.__ENV__ = {
+        VITE_SUPABASE_URL: "https://rnficwnpryplzoknmdgm.supabase.co",
+        // Публичный ключ вашего проекта Supabase:
+        VITE_SUPABASE_ANON_KEY: "sb_publishable_B-naKGyL6opGPIj9u6juag_2QzmHw3W"
+      };
+    </script>
+
+    <!-- Подключаем Tailwind CSS, шрифт Inter, React 18, Babel и Supabase SDK -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <style>
+      body {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        background-color: #faf7f2;
+        color: #2d2a26;
+      }
+    </style>
+  </head>
+  <body class="bg-[#FAF7F2] text-[#2D2A26]">
+    <div id="root"></div>
+
+    <script type="text/babel">
+      const { useState, useEffect, useRef } = React;
+
+      // ========================================================================
+      // ИНИЦИАЛИЗАЦИЯ SUPABASE
+      // ========================================================================
+      const SUPABASE_URL = window.__ENV__?.VITE_SUPABASE_URL || '';
+      const SUPABASE_ANON_KEY = window.__ENV__?.VITE_SUPABASE_ANON_KEY || '';
+      const isSupabaseConfigured = Boolean(
+        SUPABASE_URL &&
+          SUPABASE_ANON_KEY &&
+          (SUPABASE_ANON_KEY.startsWith('eyJ') || SUPABASE_ANON_KEY.startsWith('sb_publishable_'))
+      );
+
+      const supabase =
+        isSupabaseConfigured && window.supabase
+          ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+          : null;
+
+      // ========================================================================
+      // СЖАТИЕ ФОТОГРАФИЙ ПЕРЕД ОТПРАВКОЙ В ОБЛАКО И ИИ-СКАНЕР
+      // ========================================================================
+      const compressImageFile = (file, maxDimension = 1000) =>
+        new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = (event) => {
+            const img = new Image();
+            img.onload = () => {
+              const canvas = document.createElement('canvas');
+              let { width, height } = img;
+              if (width > maxDimension || height > maxDimension) {
+                if (width > height) {
+                  height = Math.round((height * maxDimension) / width);
+                  width = maxDimension;
+                } else {
+                  width = Math.round((width * maxDimension) / height);
+                  height = maxDimension;
+                }
+              }
+              canvas.width = width;
+              canvas.height = height;
+              const ctx = canvas.getContext('2d');
+              ctx.drawImage(img, 0, 0, width, height);
+              const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+              canvas.toBlob(
+                (blob) => {
+                  resolve({
+                    blob,
+                    dataUrl,
+                    base64: dataUrl.split(',')[1],
+                    mimeType: 'image/jpeg'
+                  });
+                },
+                'image/jpeg',
+                0.82
+              );
+            };
+            img.onerror = reject;
+            img.src = event.target.result;
+          };
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        });
+
+      // ========================================================================
+      // ВСТРОЕННЫЕ ИЛЛЮСТРАЦИИ И ДЕМО-ДАННЫЕ
+      // ========================================================================
+      const createIllustrationUrl = (type, bg, accent, secondary = '#ffffff') => {
+        const svgs = {
+          commode_before: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260"><rect width="400" height="260" fill="${bg}"/><rect x="90" y="45" width="220" height="175" rx="6" fill="#7c583a" stroke="#4a3320" stroke-width="4"/><rect x="105" y="60" width="190" height="45" rx="2" fill="#8f6746" stroke="#4a3320" stroke-width="2"/><rect x="105" y="115" width="190" height="45" rx="2" fill="#8f6746" stroke="#4a3320" stroke-width="2"/><rect x="105" y="170" width="190" height="38" rx="2" fill="#8f6746" stroke="#4a3320" stroke-width="2"/><circle cx="155" cy="82" r="5" fill="#3a2818"/><circle cx="245" cy="82" r="5" fill="#3a2818"/><text x="200" y="242" font-family="sans-serif" font-size="13" fill="#4a3320" text-anchor="middle" font-weight="bold">ИСХОДНИК: СТАРЫЙ ЛАК</text></svg>`,
+          commode_process: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260"><rect width="400" height="260" fill="${bg}"/><rect x="90" y="45" width="220" height="175" rx="6" fill="#d8c3a5" stroke="#8e735b" stroke-width="4"/><rect x="105" y="60" width="190" height="45" rx="2" fill="#e8d8c2"/><rect x="105" y="115" width="190" height="45" rx="2" fill="#5b7065"/><rect x="105" y="170" width="190" height="38" rx="2" fill="#e8d8c2"/><text x="200" y="242" font-family="sans-serif" font-size="13" fill="#3d403d" text-anchor="middle" font-weight="bold">ПРОЦЕСС: ШЛИФОВКА И ВЫКРАС</text></svg>`,
+          chair_before: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260"><rect width="400" height="260" fill="${bg}"/><path d="M145 45 C145 20, 255 20, 255 45 L255 135 L145 135 Z" fill="none" stroke="#6b4423" stroke-width="10"/><ellipse cx="200" cy="140" rx="65" ry="16" fill="#9c7a54" stroke="#6b4423" stroke-width="4"/><line x1="150" y1="150" x2="135" y2="220" stroke="#6b4423" stroke-width="8" stroke-linecap="round"/><line x1="250" y1="150" x2="265" y2="220" stroke="#6b4423" stroke-width="8" stroke-linecap="round"/><text x="200" y="244" font-family="sans-serif" font-size="13" fill="#5c3a1d" text-anchor="middle" font-weight="bold">ВЕНСКИЙ СТУЛ: ПЕРЕТЯЖКА</text></svg>`,
+          plaid_process: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260"><rect width="400" height="260" fill="${bg}"/><rect x="75" y="40" width="250" height="165" rx="12" fill="#e07a5f"/><path d="M75 80 H325 M75 120 H325 M75 160 H325" stroke="#f4f1de" stroke-width="14"/><circle cx="315" cy="195" r="28" fill="#f2cc8f" stroke="#d4a359" stroke-width="3"/><text x="200" y="242" font-family="sans-serif" font-size="13" fill="#3d405b" text-anchor="middle" font-weight="bold">СВЯЗАНО 80% — ОСТАЛАСЬ ОБВЯЗКА</text></svg>`,
+          cards_done: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260"><rect width="400" height="260" fill="${bg}"/><rect x="85" y="45" width="110" height="155" rx="6" transform="rotate(-6 140 120)" fill="#d4b483" stroke="#8c6d46" stroke-width="2"/><rect x="195" y="50" width="115" height="155" rx="6" transform="rotate(5 250 125)" fill="#f7f3eb" stroke="#c85a32" stroke-width="2"/><text x="200" y="242" font-family="sans-serif" font-size="13" fill="#5c4738" text-anchor="middle" font-weight="bold">ГОТОВАЯ ПАРТИЯ: 20 БИРОК</text></svg>`,
+          ref_nightstand: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260"><rect width="400" height="260" fill="#eceae4"/><rect x="115" y="42" width="170" height="165" rx="8" fill="#3a4042" stroke="#222628" stroke-width="4"/><circle cx="200" cy="87" r="8" fill="#e5b84b"/><circle cx="200" cy="157" r="8" fill="#e5b84b"/><text x="200" y="248" font-family="sans-serif" font-size="12" fill="#3a4042" text-anchor="middle" font-weight="bold">РЕФЕРЕНС: ТУМБА + ЛАТУНЬ</text></svg>`,
+          ref_bag: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260"><rect width="400" height="260" fill="#f7f1e8"/><path d="M150 92 C150 38, 250 38, 250 92" fill="none" stroke="#c85a32" stroke-width="10" stroke-linecap="round"/><rect x="115" y="90" width="170" height="125" rx="18" fill="#d97b54" stroke="#9e4724" stroke-width="3"/><text x="200" y="244" font-family="sans-serif" font-size="12" fill="#7d3b1e" text-anchor="middle" font-weight="bold">РЕФЕРЕНС: ВЯЗАНЫЙ ШОППЕР</text></svg>`,
+          yarn: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" fill="${bg}"/><circle cx="82" cy="105" r="46" fill="${accent}"/><circle cx="132" cy="118" r="36" fill="#e07a5f"/></svg>`,
+          paint: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" fill="${bg}"/><rect x="52" y="58" width="96" height="105" rx="8" fill="#e6e2d8" stroke="#8a857c" stroke-width="3"/><rect x="52" y="88" width="96" height="48" fill="${accent}"/></svg>`,
+          handles: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" fill="${bg}"/><circle cx="72" cy="78" r="24" fill="${accent}"/><circle cx="132" cy="78" r="24" fill="${accent}"/><rect x="55" y="132" width="90" height="16" rx="8" fill="${accent}"/></svg>`,
+          paper: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" fill="${bg}"/><rect x="45" y="42" width="85" height="115" rx="4" fill="#d4b483"/><rect x="70" y="48" width="85" height="115" rx="4" fill="#faf6ee"/></svg>`,
+          fabric: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" fill="${bg}"/><rect x="42" y="55" width="116" height="28" rx="10" fill="#d8cbb8"/><rect x="42" y="83" width="116" height="28" rx="10" fill="${accent}"/><rect x="42" y="111" width="116" height="28" rx="10" fill="#c85a32"/></svg>`,
+          tools: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" fill="${bg}"/><rect x="52" y="65" width="96" height="65" rx="6" fill="#d9a05b"/></svg>`,
+          brooch_magnolia: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260"><rect width="400" height="260" fill="#fdf6f4"/><circle cx="200" cy="130" r="78" fill="#f7e1dc" opacity="0.65"/><path d="M200 58 C222 86, 222 114, 200 130 C178 114, 178 86, 200 58 Z" fill="#fffaf8" stroke="#d49a94" stroke-width="2.5"/><path d="M200 202 C222 174, 222 146, 200 130 C178 146, 178 174, 200 202 Z" fill="#fffaf8" stroke="#d49a94" stroke-width="2.5"/><path d="M128 130 C156 108, 184 108, 200 130 C184 152, 156 152, 128 130 Z" fill="#fbe9e6" stroke="#d49a94" stroke-width="2.5"/><path d="M272 130 C244 108, 216 108, 200 130 C216 152, 244 152, 272 130 Z" fill="#fbe9e6" stroke="#d49a94" stroke-width="2.5"/><circle cx="200" cy="130" r="14" fill="#e5b84b"/><text x="200" y="242" font-family="sans-serif" font-size="12" fill="#7c4b46" text-anchor="middle" font-weight="bold">МК: БРОШЬ «МАГНОЛИЯ»</text></svg>`,
+          beads: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" fill="${bg}"/><circle cx="72" cy="82" r="16" fill="${accent}"/><circle cx="122" cy="76" r="14" fill="#f2cc8f"/><circle cx="96" cy="118" r="18" fill="#ffffff" stroke="#c8827a" stroke-width="2.5"/></svg>`
+        };
+        return `data:image/svg+xml;utf8,${encodeURIComponent(svgs[type] || svgs.yarn)}`;
+      };
+
+      const INITIAL_MATERIALS = [
+        {
+          id: 'm1',
+          name: 'Меловая краска «Шалфейный лес»',
+          category: 'Краски и отделка',
+          quantity: 0.75,
+          unit: 'л',
+          location: 'Стеллаж на балконе, полка 2',
+          color: 'Шалфейно-зеленый',
+          image: createIllustrationUrl('paint', '#edf2ef', '#5b7065'),
+          tags: ['меловая', 'матовая', 'для дерева']
+        },
+        {
+          id: 'm2',
+          name: 'Пряжа меринос/хлопок, терракота',
+          category: 'Текстиль и пряжа',
+          quantity: 4,
+          unit: 'мотка',
+          location: 'Коробка №3 (Текстиль)',
+          color: 'Терракотовый',
+          image: createIllustrationUrl('yarn', '#f9ebe6', '#c85a32'),
+          tags: ['пряжа', 'хлопок', 'спицы 4мм']
+        },
+        {
+          id: 'm3',
+          name: 'Латунные ручки-кнопки винтажные',
+          category: 'Фурнитура',
+          quantity: 6,
+          unit: 'шт.',
+          location: 'Органайзер в ящике стола',
+          color: 'Состаренная латунь',
+          image: createIllustrationUrl('handles', '#fbf6ea', '#d4a024'),
+          tags: ['мебельная фурнитура', 'латунь', 'ретро']
+        },
+        {
+          id: 'm4',
+          name: 'Лен умягченный, молочный (180 г/м²)',
+          category: 'Текстиль и пряжа',
+          quantity: 2.2,
+          unit: 'м',
+          location: 'Шкаф в мастерской, корзина А',
+          color: 'Молочный',
+          image: createIllustrationUrl('fabric', '#f3efe6', '#5b7065'),
+          tags: ['ткань', 'лен', 'обивка']
+        },
+        {
+          id: 'm5',
+          name: 'Мулине хлопковое (пудровый, молочный, оливковый)',
+          category: 'Текстиль и пряжа',
+          quantity: 6,
+          unit: 'мотков',
+          location: 'Шкатулка для вышивки, отсек 1',
+          color: 'Пудрово-розовый и молочный',
+          image: createIllustrationUrl('yarn', '#fdf2f0', '#d98a82'),
+          tags: ['мулине', 'вышивка', 'гладь', 'брошь']
+        },
+        {
+          id: 'm6',
+          name: 'Японская булавка-основа для броши (3,5 см)',
+          category: 'Фурнитура',
+          quantity: 4,
+          unit: 'шт.',
+          location: 'Органайзер с мелочами, ячейка Б2',
+          color: 'Серебро / латунь',
+          image: createIllustrationUrl('handles', '#f7f5f0', '#b5b0a6'),
+          tags: ['основа для броши', 'булавка', 'фурнитура']
+        },
+        {
+          id: 'm7',
+          name: 'Бисер японский №11 и перламутровые пайетки 4 мм',
+          category: 'Бумага и декор',
+          quantity: 3,
+          unit: 'уп.',
+          location: 'Шкатулка для вышивки, отсек 2',
+          color: 'Жемчужный и золотистый',
+          image: createIllustrationUrl('beads', '#fdf4f2', '#e09f96'),
+          tags: ['бисер', 'пайетки', 'вышивка', 'брошь']
+        }
+      ];
+
+      const INITIAL_MASTERCLASSES = [
+        {
+          id: 'mc1',
+          title: 'Брошь «Магнолия» в смешанной технике (гладь + бисер и пайетки)',
+          author: 'TeamTim Accessories',
+          sourceUrl: 'https://vk.ru/teamtim_accessories',
+          format: 'PDF-инструкция + видеоуроки',
+          category: 'Вышивка и украшения',
+          status: 'В планах',
+          image: createIllustrationUrl('brooch_magnolia', '#fdf6f4', '#d49a94'),
+          notes: 'Подробный МК по объемной вышивке лепестков гладью, работе с пайетками и сборке броши.',
+          ingredients: [
+            { name: 'Мулине хлопковое', category: 'Текстиль и пряжа', quantity: 3, unit: 'мотка', matchKeywords: ['мулине'] },
+            { name: 'Основа-булавка для броши', category: 'Фурнитура', quantity: 1, unit: 'шт.', matchKeywords: ['основа для броши', 'булавка'] },
+            { name: 'Бисер №11 и пайетки', category: 'Бумага и декор', quantity: 1, unit: 'уп.', matchKeywords: ['бисер', 'пайетки'] },
+            { name: 'Жесткий корейский фетр 1,2 мм', category: 'Текстиль и пряжа', quantity: 1, unit: 'лист', matchKeywords: ['фетр'] }
+          ]
+        }
+      ];
+
+      const SHOWCASE_MARKETPLACE = [
+        {
+          id: 'sh_mc_1',
+          title: 'Авторские МК по вышивке брошей и украшений ручной работы',
+          studio: 'TeamTim Accessories',
+          badge: 'Рекомендация сообщества',
+          url: 'https://vk.ru/teamtim_accessories',
+          category: 'Вышивка и украшения',
+          level: 'Для начинающих и продолжающих',
+          image: createIllustrationUrl('brooch_magnolia', '#fdf6f4', '#d49a94'),
+          description: 'Мастер-классы по созданию объемных ботанических брошей («Магнолия» и др.), работе с бисером, пайетками и мулине.',
+          defaultIngredients: [
+            { name: 'Мулине хлопковое', category: 'Текстиль и пряжа', quantity: 3, unit: 'мотка', matchKeywords: ['мулине'] },
+            { name: 'Основа для броши', category: 'Фурнитура', quantity: 1, unit: 'шт.', matchKeywords: ['основа для броши', 'булавка'] },
+            { name: 'Бисер и пайетки', category: 'Бумага и декор', quantity: 1, unit: 'уп.', matchKeywords: ['бисер', 'пайетки'] },
+            { name: 'Фетр жесткий 1,2 мм', category: 'Текстиль и пряжа', quantity: 1, unit: 'лист', matchKeywords: ['фетр'] }
+          ]
+        },
+        {
+          id: 'sh_mc_2',
+          title: 'Марафон «Вторая жизнь стула»: столярка, клей и перетяжка',
+          studio: 'Мастерская «Тёплое дерево»',
+          badge: 'Мебель своими руками',
+          url: 'https://vk.ru',
+          category: 'Переделка мебели',
+          level: 'Базовый уровень',
+          image: createIllustrationUrl('chair_before', '#f5efe6', '#6b4423'),
+          description: 'Как разобрать расшатанный венский стул, укрепить каркас и обновить сиденье с помощью льна.',
+          defaultIngredients: [
+            { name: 'Лен умягченный для обивки', category: 'Текстиль и пряжа', quantity: 0.6, unit: 'м', matchKeywords: ['лен'] },
+            { name: 'Мебельный поролон 3 см', category: 'Текстиль и пряжа', quantity: 1, unit: 'лист', matchKeywords: ['поролон'] }
+          ]
+        }
+      ];
+
+      const INITIAL_PROJECTS = [
+        {
+          id: 'p1',
+          title: 'Переделка винтажного комода в спальню',
+          type: 'Мебель',
+          status: 'В работе',
+          goal: 'Снять старый рыжий лак, перекрасить в шалфейный цвет и заменить ручки на латунные.',
+          materialIds: ['m1', 'm3'],
+          steps: [
+            { id: 's1', text: 'Снять фурнитуру и вынуть ящики', done: true },
+            { id: 's2', text: 'Ошкурить старый лак и загрунтовать', done: true },
+            { id: 's3', text: 'Покрасить меловой краской в 2 слоя', done: false },
+            { id: 's4', text: 'Покрыть воском и прикрутить латунные ручки', done: false }
+          ],
+          photos: [
+            { id: 'ph1', stage: 'Было', caption: 'Крепкий массив, но старый лак потрескался', date: '10 ноя', url: createIllustrationUrl('commode_before', '#f3eadf', '#7c583a') },
+            { id: 'ph2', stage: 'В процессе', caption: 'Сделали выкрас шалфейной краской', date: '26 ноя', url: createIllustrationUrl('commode_process', '#eef2ef', '#5b7065') }
+          ]
+        },
+        {
+          id: 'p2',
+          title: 'Недовязанный терракотовый плед',
+          type: 'Рукоделие',
+          status: 'В работе',
+          goal: 'Довязать последние 25 см полотна, сделать аккуратную обвязку края и провести ВТО.',
+          materialIds: ['m2'],
+          steps: [
+            { id: 's21', text: 'Связать основное полотно (120×160 см)', done: true },
+            { id: 's22', text: 'Связать декоративную кайму по периметру', done: false },
+            { id: 's23', text: 'Постирать со спецсредством и заблокировать', done: false }
+          ],
+          photos: [
+            { id: 'ph21', stage: 'В процессе', caption: 'Осталось полтора мотка на обвязку!', date: '29 ноя', url: createIllustrationUrl('plaid_process', '#fbf2ee', '#e07a5f') }
+          ]
+        }
+      ];
+
+      const INITIAL_SHOPPING_LIST = [
+        {
+          id: 'sh1',
+          name: 'Адгезионный грунт по лаку (0,5 л)',
+          projectTitle: 'Переделка винтажного комода в спальню',
+          reason: 'Нужен 1 слой перед меловой краской на глянцевые боковины',
+          category: 'Краски и отделка',
+          quantity: 0.5,
+          unit: 'л',
+          bought: false
+        }
+      ];
+
+      const AI_DEMO_PRESETS = [
+        {
+          id: 'preset1',
+          label: 'Клубки пряжи (меринос/хлопок)',
+          preview: createIllustrationUrl('yarn', '#f8ece7', '#5b7065'),
+          detected: {
+            name: 'Пряжа смесовая (хлопок/меринос), эвкалипт',
+            category: 'Текстиль и пряжа',
+            color: 'Пыльный эвкалипт',
+            quantity: 3,
+            unit: 'мотка',
+            location: 'Коробка №3 (Текстиль)',
+            tags: ['пряжа', 'вязание', 'хлопок']
+          }
+        },
+        {
+          id: 'preset2',
+          label: 'Банка меловой краски',
+          preview: createIllustrationUrl('paint', '#eef2ef', '#c85a32'),
+          detected: {
+            name: 'Краска акриловая матовая «Терракотовая глина»',
+            category: 'Краски и отделка',
+            color: 'Теплая терракота',
+            quantity: 0.9,
+            unit: 'л',
+            location: 'Стеллаж на балконе',
+            tags: ['акрил', 'матовая', 'мебель']
+          }
+        }
+      ];
+
+      const CATEGORIES = [
+        'Все',
+        'Текстиль и пряжа',
+        'Краски и отделка',
+        'Фурнитура',
+        'Бумага и декор',
+        'Инструменты'
+      ];
+
+      // ========================================================================
+      // ЭКРАН ВХОДА / РЕГИСТРАЦИИ (SUPABASE AUTH)
+      // ========================================================================
+      function AuthScreen() {
+        const [isRegister, setIsRegister] = useState(false);
+        const [email, setEmail] = useState('');
+        const [password, setPassword] = useState('');
+        const [loading, setLoading] = useState(false);
+        const [msg, setMsg] = useState(null);
+
+        const handleSubmit = async (e) => {
+          e.preventDefault();
+          setLoading(true);
+          setMsg(null);
+          try {
+            if (isRegister) {
+              const { error } = await supabase.auth.signUp({ email, password });
+              if (error) throw error;
+              setMsg({
+                type: 'ok',
+                text: 'Аккаунт создан! Если включено подтверждение почты, проверьте письмо, или войдите прямо сейчас.'
+              });
+            } else {
+              const { error } = await supabase.auth.signInWithPassword({ email, password });
+              if (error) throw error;
+            }
+          } catch (err) {
+            setMsg({ type: 'err', text: err.message || 'Ошибка входа' });
+          } finally {
+            setLoading(false);
+          }
+        };
+
+        return (
+          <div className="min-h-screen bg-[#FAF7F2] flex items-center justify-center p-4">
+            <div className="max-w-md w-full bg-white rounded-3xl border border-[#E8E0D4] shadow-xl p-7 space-y-6">
+              <div className="text-center space-y-2">
+                <div className="w-14 h-14 rounded-2xl bg-[#C85A32] text-white flex items-center justify-center mx-auto text-2xl shadow-md">
+                  ✂️
+                </div>
+                <h1 className="text-2xl font-bold text-[#2D2A26]">Мастерская</h1>
+                <p className="text-xs text-[#6E655A]">
+                  Личный учет запасов по фото, переделка мебели и библиотека МК с облачной синхронизацией
+                </p>
+              </div>
+
+              <div className="flex bg-[#F5F0E6] p-1 rounded-2xl">
+                <button
+                  type="button"
+                  onClick={() => setIsRegister(false)}
+                  className={`flex-1 py-2 rounded-xl text-xs font-bold ${
+                    !isRegister ? 'bg-white text-[#2D2A26] shadow-sm' : 'text-[#7A6F61]'
+                  }`}
+                >
+                  Вход
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setIsRegister(true)}
+                  className={`flex-1 py-2 rounded-xl text-xs font-bold ${
+                    isRegister ? 'bg-white text-[#2D2A26] shadow-sm' : 'text-[#7A6F61]'
+                  }`}
+                >
+                  Регистрация
+                </button>
+              </div>
+
+              <form onSubmit={handleSubmit} className="space-y-4">
+                <div>
+                  <label className="block text-xs font-semibold text-[#5C5449] mb-1">
+                    Электронная почта
+                  </label>
+                  <input
+                    type="email"
+                    required
+                    placeholder="name@example.com"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF7F2] border border-[#DCD2C2] text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-[#5C5449] mb-1">
+                    Пароль (минимум 6 символов)
+                  </label>
+                  <input
+                    type="password"
+                    required
+                    minLength={6}
+                    placeholder="••••••"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF7F2] border border-[#DCD2C2] text-sm"
+                  />
+                </div>
+
+                {msg && (
+                  <div
+                    className={`p-3 rounded-xl text-xs font-medium ${
+                      msg.type === 'err'
+                        ? 'bg-[#FDF0ED] text-[#B23A24]'
+                        : 'bg-[#EEF4F0] text-[#3E5247]'
+                    }`}
+                  >
+                    {msg.text}
+                  </div>
+                )}
+
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="w-full py-3 rounded-xl bg-[#C85A32] hover:bg-[#B24C27] text-white text-sm font-bold shadow-sm transition"
+                >
+                  {loading
+                    ? 'Подключаемся...'
+                    : isRegister
+                    ? 'Создать личную мастерскую (15 ИИ-сканов/мес)'
+                    : 'Войти в мастерскую'}
+                </button>
+              </form>
+            </div>
+          </div>
+        );
+      }
+
+      // ========================================================================
+      // ОСНОВНОЕ ПРИЛОЖЕНИЕ «МАСТЕРСКАЯ»
+      // ========================================================================
+      function App() {
+        const [session, setSession] = useState(null);
+        const [authLoading, setAuthLoading] = useState(isSupabaseConfigured);
+        const [userProfile, setUserProfile] = useState(null);
+
+        const [activeTab, setActiveTab] = useState('projects');
+        const [materials, setMaterials] = useState(() => {
+          try {
+            return JSON.parse(localStorage.getItem('m_mats')) || INITIAL_MATERIALS;
+          } catch {
+            return INITIAL_MATERIALS;
+          }
+        });
+        const [projects, setProjects] = useState(() => {
+          try {
+            return JSON.parse(localStorage.getItem('m_projs')) || INITIAL_PROJECTS;
+          } catch {
+            return INITIAL_PROJECTS;
+          }
+        });
+        const [masterclasses, setMasterclasses] = useState(() => {
+          try {
+            return JSON.parse(localStorage.getItem('m_mcs')) || INITIAL_MASTERCLASSES;
+          } catch {
+            return INITIAL_MASTERCLASSES;
+          }
+        });
+        const [showcaseItems, setShowcaseItems] = useState(SHOWCASE_MARKETPLACE);
+        const [shoppingList, setShoppingList] = useState(() => {
+          try {
+            return JSON.parse(localStorage.getItem('m_shop')) || INITIAL_SHOPPING_LIST;
+          } catch {
+            return INITIAL_SHOPPING_LIST;
+          }
+        });
+
+        const [noBuyMode, setNoBuyMode] = useState({
+          enabled: true,
+          goalDays: 30,
+          currentStreak: 12
+        });
+
+        const [toast, setToast] = useState(null);
+        const showToast = (message) => {
+          setToast(message);
+          setTimeout(() => setToast(null), 3500);
+        };
+
+        // Сохранение в локальную память браузера как резерв
+        useEffect(() => {
+          try {
+            localStorage.setItem('m_mats', JSON.stringify(materials));
+            localStorage.setItem('m_projs', JSON.stringify(projects));
+            localStorage.setItem('m_mcs', JSON.stringify(masterclasses));
+            localStorage.setItem('m_shop', JSON.stringify(shoppingList));
+          } catch {}
+        }, [materials, projects, masterclasses, shoppingList]);
+
+        // Проверка авторизации и загрузка данных из Supabase
+        useEffect(() => {
+          if (!supabase) return;
+          supabase.auth.getSession().then(({ data: { session: s } }) => {
+            setSession(s);
+            setAuthLoading(false);
+            if (s?.user) fetchCloudData(s.user.id);
+          });
+          const {
+            data: { subscription }
+          } = supabase.auth.onAuthStateChange((_ev, s) => {
+            setSession(s);
+            if (s?.user) fetchCloudData(s.user.id);
+          });
+          return () => subscription.unsubscribe();
+        }, []);
+
+        const fetchCloudData = async (userId) => {
+          try {
+            const [{ data: prof }, { data: mats }, { data: projs }] = await Promise.all([
+              supabase.from('user_profiles').select('*').eq('id', userId).single(),
+              supabase.from('materials').select('*').order('created_at', { ascending: false }),
+              supabase.from('projects').select('*').order('created_at', { ascending: false })
+            ]);
+            if (prof) setUserProfile(prof);
+            if (mats && mats.length > 0) {
+              setMaterials(
+                mats.map((m) => ({
+                  id: m.id,
+                  name: m.name,
+                  category: m.category,
+                  quantity: Number(m.quantity),
+                  unit: m.unit,
+                  location: m.location,
+                  color: m.color || 'Не указан',
+                  image: m.image_url || createIllustrationUrl('yarn', '#f8ece7', '#c85a32'),
+                  tags: m.tags || []
+                }))
+              );
+            }
+            if (projs && projs.length > 0) {
+              setProjects(
+                projs.map((p) => ({
+                  id: p.id,
+                  title: p.title,
+                  type: p.type,
+                  status: p.status,
+                  goal: p.goal || '',
+                  materialIds: p.material_ids || [],
+                  steps: Array.isArray(p.steps) ? p.steps : [],
+                  photos: Array.isArray(p.photos) ? p.photos : []
+                }))
+              );
+            }
+          } catch (e) {
+            console.error(e);
+          }
+        };
+
+        // Состояния фильтров и сканера
+        const [materialCategory, setMaterialCategory] = useState('Все');
+        const [materialSearch, setMaterialSearch] = useState('');
+        const [materialView, setMaterialView] = useState('grid');
+        const [scanPreview, setScanPreview] = useState(null);
+        const [scannedBlob, setScannedBlob] = useState(null);
+        const [isScanning, setIsScanning] = useState(false);
+        const [scannedForm, setScannedForm] = useState(null);
+        const fileInputRef = useRef(null);
+
+        // Состояния генератора идей и покупок
+        const [selectedStashIds, setSelectedStashIds] = useState(['m1', 'm3']);
+        const [generatedIdeas, setGeneratedIdeas] = useState([]);
+        const [newShopName, setNewShopName] = useState('');
+        const [newShopReason, setNewShopReason] = useState('');
+
+        // Сверка материалов МК со складом
+        const matchRequirementWithStash = (req) =>
+          materials.find(
+            (m) =>
+              m.quantity > 0 &&
+              (req.matchKeywords || [req.name]).some(
+                (kw) =>
+                  m.name.toLowerCase().includes(kw.toLowerCase()) ||
+                  (m.tags || []).some((t) => t.toLowerCase().includes(kw.toLowerCase()))
+              )
+          );
+
+        // Переключение этапа в проекте
+        const toggleProjectStep = (projectId, stepId) => {
+          setProjects((prev) =>
+            prev.map((p) => {
+              if (p.id !== projectId) return p;
+              const steps = p.steps.map((s) =>
+                s.id === stepId ? { ...s, done: !s.done } : s
+              );
+              const done = steps.filter((s) => s.done).length;
+              const status =
+                done === steps.length && steps.length > 0 ? 'Завершено' : 'В работе';
+              return { ...p, steps, status };
+            })
+          );
+        };
+
+        // Запуск ИИ-сканера по фото (реальный вызов Supabase Edge Function scan-material или демо)
+        const runAiScan = async (imageUrl, preset = null, compressed = null) => {
+          setScanPreview(imageUrl);
+          setIsScanning(true);
+          setScannedForm(null);
+
+          if (!preset && compressed && supabase && session?.access_token) {
+            try {
+              const { data, error } = await supabase.functions.invoke('scan-material', {
+                body: {
+                  imageBase64: compressed.base64,
+                  mimeType: compressed.mimeType
+                }
+              });
+              if (error) throw new Error(error.message);
+              if (data?.error) throw new Error(data.error);
+
+              setIsScanning(false);
+              setScannedForm({
+                name: data.name || 'Распознанный материал',
+                category: data.category || 'Текстиль и пряжа',
+                color: data.color || 'Не указан',
+                quantity: Number(data.quantity) || 1,
+                unit: data.unit || 'шт.',
+                location: 'Полка в мастерской',
+                tags: data.tags || ['по фото']
+              });
+              if (typeof data.remainingQuota === 'number') {
+                setUserProfile((prev) =>
+                  prev
+                    ? { ...prev, ai_requests_used: prev.ai_requests_limit - data.remainingQuota }
+                    : prev
+                );
+                showToast(`Распознано! Осталось ИИ-сканов в этом месяце: ${data.remainingQuota}`);
+              }
+              return;
+            } catch (err) {
+              setIsScanning(false);
+              showToast(err.message || 'Ошибка ИИ-сканера');
+              return;
+            }
+          }
+
+          setTimeout(() => {
+            setIsScanning(false);
+            setScannedForm(
+              preset || {
+                name: 'Материал для творчества (определено по фото)',
+                category: 'Текстиль и пряжа',
+                color: 'Натуральный оттенок',
+                quantity: 1,
+                unit: 'шт.',
+                location: 'Коробка №1',
+                tags: ['по фото']
+              }
+            );
+          }, 800);
+        };
+
+        const handleFileUpload = async (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          const compressed = await compressImageFile(file, 900);
+          setScannedBlob(compressed.blob);
+          runAiScan(compressed.dataUrl, null, compressed);
+        };
+
+        const handleSaveMaterial = async (e) => {
+          e.preventDefault();
+          if (!scannedForm?.name) return;
+
+          let finalUrl = scanPreview || createIllustrationUrl('yarn', '#f8ece7', '#c85a32');
+          if (supabase && session?.user && scannedBlob) {
+            try {
+              const path = `${session.user.id}/${Date.now()}.jpg`;
+              const { error } = await supabase.storage
+                .from('workshop-photos')
+                .upload(path, scannedBlob, { contentType: 'image/jpeg' });
+              if (!error) {
+                const { data } = supabase.storage.from('workshop-photos').getPublicUrl(path);
+                finalUrl = data.publicUrl;
+              }
+            } catch {}
+          }
+
+          let newId = 'm_' + Date.now();
+          if (supabase && session?.user) {
+            const { data } = await supabase
+              .from('materials')
+              .insert([
+                {
+                  user_id: session.user.id,
+                  name: scannedForm.name,
+                  category: scannedForm.category,
+                  quantity: Number(scannedForm.quantity) || 1,
+                  unit: scannedForm.unit || 'шт.',
+                  location: scannedForm.location || 'Полка',
+                  color: scannedForm.color,
+                  image_url: finalUrl,
+                  tags: scannedForm.tags || []
+                }
+              ])
+              .select()
+              .single();
+            if (data) newId = data.id;
+          }
+
+          setMaterials((prev) => [
+            {
+              id: newId,
+              ...scannedForm,
+              quantity: Number(scannedForm.quantity) || 1,
+              image: finalUrl
+            },
+            ...prev
+          ]);
+          setScanPreview(null);
+          setScannedBlob(null);
+          setScannedForm(null);
+          showToast('Материал добавлен на склад!');
+          setActiveTab('materials');
+        };
+
+        const generateIdeas = () => {
+          const chosen = materials.filter((m) => selectedStashIds.includes(m.id));
+          if (chosen.length === 0) {
+            showToast('Отметьте хотя бы 1 материал со склада');
+            return;
+          }
+          setGeneratedIdeas([
+            {
+              id: 'id_' + Date.now(),
+              title: `Изделие из выбранных запасов (${chosen.map((c) => c.name).join(' + ')})`,
+              description:
+                'Идеальный мини-проект на 1–2 вечера полностью из имеющихся материалов без походов в магазин.',
+              steps: [
+                'Подготовить рабочее место и выбранные материалы',
+                'Выполнить сборку / покраску / вышивку основных деталей',
+                'Провести финишную обработку и сфотографировать результат'
+              ]
+            }
+          ]);
+        };
+
+        if (isSupabaseConfigured && authLoading) {
+          return (
+            <div className="min-h-screen flex items-center justify-center">
+              <div className="w-10 h-10 rounded-full border-4 border-[#E8E0D4] border-t-[#C85A32] animate-spin" />
+            </div>
+          );
+        }
+
+        if (isSupabaseConfigured && !session) {
+          return <AuthScreen />;
+        }
+
+        const remainingQuota = userProfile
+          ? Math.max(0, userProfile.ai_requests_limit - userProfile.ai_requests_used)
+          : 15;
+
+        return (
+          <div className="min-h-screen pb-24 md:pb-12">
+            {toast && (
+              <div className="fixed bottom-20 md:bottom-6 right-4 left-4 md:left-auto md:max-w-md z-50 bg-[#2D2A26] text-white px-4 py-3 rounded-2xl shadow-xl text-sm font-medium">
+                ✓ {toast}
+              </div>
+            )}
+
+            {/* ШАПКА */}
+            <header className="sticky top-0 z-30 bg-[#FAF7F2]/95 backdrop-blur-md border-b border-[#E8E0D4]">
+              <div className="max-w-6xl mx-auto px-4 py-3.5 flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-2xl bg-[#C85A32] text-white flex items-center justify-center text-lg shadow-sm">
+                    ✂️
+                  </div>
+                  <div>
+                    <h1 className="text-lg font-bold text-[#2D2A26]">Мастерская</h1>
+                    <p className="text-xs text-[#7A6F61] hidden sm:block">
+                      {isSupabaseConfigured
+                        ? `Облачный режим • Осталось ИИ-сканов: ${remainingQuota}/${userProfile?.ai_requests_limit || 15}`
+                        : 'Автономный режим (впишите ANON KEY в index.html для облака)'}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={() =>
+                      setNoBuyMode({ ...noBuyMode, enabled: !noBuyMode.enabled })
+                    }
+                    className={`px-3 py-1.5 rounded-xl text-xs font-semibold border ${
+                      noBuyMode.enabled
+                        ? 'bg-[#EEF4F0] border-[#5B7065]/40 text-[#3E5247]'
+                        : 'bg-[#F5F0E6] border-[#E0D6C6] text-[#7A6F61]'
+                    }`}
+                  >
+                    {noBuyMode.enabled
+                      ? `🛡️ Без покупок: ${noBuyMode.currentStreak}/${noBuyMode.goalDays} дн.`
+                      : 'Без покупок: пауза'}
+                  </button>
+
+                  <button
+                    onClick={() => setActiveTab('scanner')}
+                    className="bg-[#C85A32] hover:bg-[#B24C27] text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-xl shadow-sm"
+                  >
+                    📷 По фото
+                  </button>
+
+                  {isSupabaseConfigured && session && (
+                    <button
+                      onClick={() => supabase.auth.signOut()}
+                      className="px-2.5 py-2 rounded-xl bg-[#EFE8DC] text-xs font-semibold text-[#5C5449]"
+                    >
+                      Выйти
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              {/* НАВИГАЦИЯ */}
+              <nav className="max-w-6xl mx-auto px-4 pb-2 flex items-center gap-1.5 overflow-x-auto">
+                {[
+                  ['projects', `Проекты и мебель (${projects.length})`],
+                  ['materials', `Мои материалы (${materials.length})`],
+                  ['masterclasses', `Мои МК (${masterclasses.length})`],
+                  ['showcase', 'Витрина мастеров'],
+                  ['ideas', 'Идеи из запасов'],
+                  ['scanner', 'Добавить по фото'],
+                  ['shopping', `Покупки (${shoppingList.filter((s) => !s.bought).length})`]
+                ].map(([id, label]) => (
+                  <button
+                    key={id}
+                    onClick={() => setActiveTab(id)}
+                    className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition ${
+                      activeTab === id
+                        ? 'bg-[#2D2A26] text-white'
+                        : 'text-[#6E655A] hover:bg-[#EFE8DC]'
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </nav>
+            </header>
+
+            <main className="max-w-6xl mx-auto px-4 pt-6">
+              {/* 1. ПРОЕКТЫ И МЕБЕЛЬ */}
+              {activeTab === 'projects' && (
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                  {projects.map((p) => {
+                    const done = p.steps.filter((s) => s.done).length;
+                    const pct = p.steps.length ? Math.round((done / p.steps.length) * 100) : 0;
+                    const latest = p.photos[p.photos.length - 1];
+                    return (
+                      <div
+                        key={p.id}
+                        className="bg-white rounded-3xl border border-[#E8E0D4] overflow-hidden shadow-sm"
+                      >
+                        {latest && (
+                          <img
+                            src={latest.url}
+                            alt={p.title}
+                            className="w-full h-48 object-cover bg-[#F2ECE1]"
+                          />
+                        )}
+                        <div className="p-5 space-y-4">
+                          <div className="flex items-center justify-between">
+                            <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-[#2D2A26] text-white">
+                              {p.type} • {p.status}
+                            </span>
+                            <span className="text-xs font-bold text-[#C85A32]">{pct}%</span>
+                          </div>
+                          <h3 className="text-lg font-bold">{p.title}</h3>
+                          <p className="text-sm text-[#6E655A]">{p.goal}</p>
+
+                          <div className="w-full h-2.5 bg-[#E6DDD0] rounded-full overflow-hidden">
+                            <div
+                              className="h-full bg-[#5B7065] transition-all"
+                              style={{ width: `${pct}%` }}
+                            />
+                          </div>
+
+                          <div className="space-y-2 bg-[#FAF7F2] p-3.5 rounded-2xl border border-[#EFE8DC]">
+                            {p.steps.map((st) => (
+                              <button
+                                key={st.id}
+                                onClick={() => toggleProjectStep(p.id, st.id)}
+                                className="w-full text-left flex items-center gap-2 text-sm"
+                              >
+                                <span>{st.done ? '✅' : '⬜'}</span>
+                                <span className={st.done ? 'line-through text-[#9C9080]' : ''}>
+                                  {st.text}
+                                </span>
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+
+              {/* 2. МОИ МАТЕРИАЛЫ */}
+              {activeTab === 'materials' && (
+                <div className="space-y-5">
+                  <div className="bg-white p-4 rounded-2xl border border-[#E8E0D4] flex flex-col sm:flex-row gap-3 justify-between">
+                    <input
+                      type="text"
+                      value={materialSearch}
+                      onChange={(e) => setMaterialSearch(e.target.value)}
+                      placeholder="Поиск по материалу, месту хранения или тегу..."
+                      className="flex-1 px-4 py-2 rounded-xl bg-[#FAF7F2] border border-[#E5DCCD] text-sm"
+                    />
+                    <div className="flex gap-1.5">
+                      {[
+                        ['grid', 'Карточки'],
+                        ['by_mc', 'Группировка по МК']
+                      ].map(([mode, title]) => (
+                        <button
+                          key={mode}
+                          onClick={() => setMaterialView(mode)}
+                          className={`px-3 py-2 rounded-xl text-xs font-semibold ${
+                            materialView === mode
+                              ? 'bg-[#2D2A26] text-white'
+                              : 'bg-[#F5F0E6] text-[#5C5449]'
+                          }`}
+                        >
+                          {title}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {materialView === 'grid' ? (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                      {materials
+                        .filter(
+                          (m) =>
+                            m.name.toLowerCase().includes(materialSearch.toLowerCase()) ||
+                            m.location.toLowerCase().includes(materialSearch.toLowerCase())
+                        )
+                        .map((mat) => (
+                          <div
+                            key={mat.id}
+                            className="bg-white rounded-3xl border border-[#E8E0D4] overflow-hidden shadow-sm"
+                          >
+                            <img
+                              src={mat.image}
+                              alt={mat.name}
+                              className="w-full h-40 object-cover bg-[#F5F0E6]"
+                            />
+                            <div className="p-4 space-y-2">
+                              <div className="flex justify-between text-xs">
+                                <span className="text-[#7A6F61]">{mat.category}</span>
+                                <span className="font-bold text-[#2D2A26]">
+                                  {mat.quantity} {mat.unit}
+                                </span>
+                              </div>
+                              <h3 className="font-bold text-base">{mat.name}</h3>
+                              <p className="text-xs text-[#6E655A]">📍 {mat.location}</p>
+                            </div>
+                          </div>
+                        ))}
+                    </div>
+                  ) : (
+                    <div className="space-y-4">
+                      {masterclasses.map((mc) => (
+                        <div
+                          key={mc.id}
+                          className="bg-white rounded-3xl border border-[#E8E0D4] p-5 space-y-3"
+                        >
+                          <h3 className="font-bold text-base">МК: {mc.title}</h3>
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                            <div className="bg-[#EEF4F0] p-3.5 rounded-2xl">
+                              <p className="font-bold text-[#3E5247] mb-2">✓ Есть на складе:</p>
+                              {mc.ingredients
+                                .filter((i) => Boolean(matchRequirementWithStash(i)))
+                                .map((i, idx) => (
+                                  <p key={idx}>• {i.name}</p>
+                                ))}
+                            </div>
+                            <div className="bg-[#FFF8EB] p-3.5 rounded-2xl">
+                              <p className="font-bold text-[#8F5B14] mb-2">+ Нужно докупить:</p>
+                              {mc.ingredients
+                                .filter((i) => !matchRequirementWithStash(i))
+                                .map((i, idx) => (
+                                  <p key={idx}>• {i.name}</p>
+                                ))}
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* 3. МОИ МК */}
+              {activeTab === 'masterclasses' && (
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                  {masterclasses.map((mc) => (
+                    <div
+                      key={mc.id}
+                      className="bg-white rounded-3xl border border-[#E8E0D4] overflow-hidden shadow-sm"
+                    >
+                      <img src={mc.image} alt={mc.title} className="w-full h-48 object-cover" />
+                      <div className="p-5 space-y-3">
+                        <p className="text-xs font-bold text-[#C85A32]">{mc.author}</p>
+                        <h3 className="text-lg font-bold">{mc.title}</h3>
+                        <p className="text-xs text-[#6E655A]">{mc.notes}</p>
+                        <div className="pt-2 border-t border-[#EFE8DC] space-y-1 text-xs">
+                          <p className="font-bold text-[#3E5247]">
+                            Есть в запасах:{' '}
+                            {mc.ingredients
+                              .filter((i) => Boolean(matchRequirementWithStash(i)))
+                              .map((i) => i.name)
+                              .join(', ') || 'нет'}
+                          </p>
+                          <p className="font-bold text-[#8F5B14]">
+                            Докупить:{' '}
+                            {mc.ingredients
+                              .filter((i) => !matchRequirementWithStash(i))
+                              .map((i) => i.name)
+                              .join(', ') || 'всё есть!'}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {/* 4. ВИТРИНА МАСТЕРОВ */}
+              {activeTab === 'showcase' && (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  {showcaseItems.map((item) => (
+                    <div
+                      key={item.id}
+                      className="bg-white rounded-3xl border border-[#E8E0D4] overflow-hidden shadow-sm flex flex-col justify-between"
+                    >
+                      <div>
+                        <img
+                          src={item.image}
+                          alt={item.title}
+                          className="w-full h-44 object-cover"
+                        />
+                        <div className="p-5 space-y-2">
+                          <span className="text-xs font-bold text-[#5B7065]">{item.studio}</span>
+                          <h3 className="text-base font-bold">{item.title}</h3>
+                          <p className="text-xs text-[#6E655A]">{item.description}</p>
+                        </div>
+                      </div>
+                      <div className="p-5 pt-0 flex flex-col gap-2">
+                        <a
+                          href={item.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="w-full py-2.5 rounded-xl bg-[#F5F0E6] text-center text-xs font-bold"
+                        >
+                          Перейти в сообщество ({item.studio}) ↗
+                        </a>
+                        <button
+                          onClick={() => {
+                            setMasterclasses((prev) => [
+                              {
+                                id: 'mc_' + Date.now(),
+                                title: item.title,
+                                author: item.studio,
+                                sourceUrl: item.url,
+                                format: item.level,
+                                category: item.category,
+                                status: 'В планах',
+                                image: item.image,
+                                notes: item.description,
+                                ingredients: item.defaultIngredients || []
+                              },
+                              ...prev
+                            ]);
+                            showToast('Мастер-класс сохранен в «Мои МК»!');
+                            setActiveTab('masterclasses');
+                          }}
+                          className="w-full py-2.5 rounded-xl bg-[#2D2A26] text-white text-xs font-bold"
+                        >
+                          Забрать в «Мои МК»
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {/* 5. ИДЕИ ИЗ ЗАПАСОВ */}
+              {activeTab === 'ideas' && (
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                  <div className="bg-white rounded-3xl border border-[#E8E0D4] p-5 space-y-4">
+                    <h2 className="text-lg font-bold">Выберите материалы со склада</h2>
+                    <div className="space-y-2">
+                      {materials.map((m) => {
+                        const checked = selectedStashIds.includes(m.id);
+                        return (
+                          <label
+                            key={m.id}
+                            className="flex items-center gap-3 p-2.5 rounded-xl bg-[#FAF7F2] border border-[#EFE8DC] cursor-pointer text-xs"
+                          >
+                            <input
+                              type="checkbox"
+                              checked={checked}
+                              onChange={() =>
+                                setSelectedStashIds((prev) =>
+                                  checked ? prev.filter((id) => id !== m.id) : [...prev, m.id]
+                                )
+                              }
+                            />
+                            <span className="font-bold">{m.name}</span>
+                          </label>
+                        );
+                      })}
+                    </div>
+                    <button
+                      onClick={generateIdeas}
+                      className="w-full py-3 rounded-xl bg-[#C85A32] text-white text-sm font-bold"
+                    >
+                      ✨ Подобрать идеи из выбранного
+                    </button>
+                  </div>
+
+                  <div className="space-y-4">
+                    {generatedIdeas.map((idea) => (
+                      <div
+                        key={idea.id}
+                        className="bg-white rounded-3xl border border-[#E8E0D4] p-5 space-y-3"
+                      >
+                        <h3 className="text-lg font-bold">{idea.title}</h3>
+                        <p className="text-sm text-[#6E655A]">{idea.description}</p>
+                        <ul className="text-xs space-y-1 bg-[#FAF7F2] p-3 rounded-xl">
+                          {idea.steps.map((s, i) => (
+                            <li key={i}>
+                              {i + 1}. {s}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* 6. ДОБАВИТЬ ПО ФОТО (ИИ-СКАНЕР) */}
+              {activeTab === 'scanner' && (
+                <div className="max-w-4xl mx-auto bg-white rounded-3xl border border-[#E8E0D4] p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div className="space-y-4">
+                    <h2 className="text-lg font-bold">Сканер материалов по фото</h2>
+                    <div
+                      onClick={() => fileInputRef.current?.click()}
+                      className="border-2 border-dashed border-[#D5CBB8] hover:border-[#C85A32] bg-[#FAF7F2] rounded-2xl p-6 text-center cursor-pointer"
+                    >
+                      <input
+                        ref={fileInputRef}
+                        type="file"
+                        accept="image/*"
+                        onChange={handleFileUpload}
+                        className="hidden"
+                      />
+                      <p className="text-sm font-bold">📷 Сделать фото или выбрать файл</p>
+                      <p className="text-xs text-[#7A6F61] mt-1">
+                        Распознается через вашу функцию Gemini в Supabase
+                      </p>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-2">
+                      {AI_DEMO_PRESETS.map((pr) => (
+                        <button
+                          key={pr.id}
+                          onClick={() => runAiScan(pr.preview, pr.detected)}
+                          className="p-2 rounded-xl border border-[#E8E0D4] bg-[#FAF7F2] text-xs font-medium text-left"
+                        >
+                          Тест: {pr.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="bg-[#FAF7F2] rounded-2xl border border-[#E8E0D4] p-5">
+                    {isScanning && (
+                      <p className="text-sm font-bold text-center py-12">
+                        ⏳ Анализируем фотографию...
+                      </p>
+                    )}
+                    {scannedForm && !isScanning && (
+                      <form onSubmit={handleSaveMaterial} className="space-y-3">
+                        <img
+                          src={scanPreview}
+                          alt="Превью"
+                          className="w-20 h-20 rounded-xl object-cover"
+                        />
+                        <input
+                          type="text"
+                          required
+                          value={scannedForm.name}
+                          onChange={(e) =>
+                            setScannedForm({ ...scannedForm, name: e.target.value })
+                          }
+                          className="w-full px-3 py-2 rounded-xl bg-white border border-[#DCD2C2] text-sm font-medium"
+                        />
+                        <div className="grid grid-cols-2 gap-2">
+                          <input
+                            type="number"
+                            step="0.1"
+                            value={scannedForm.quantity}
+                            onChange={(e) =>
+                              setScannedForm({ ...scannedForm, quantity: e.target.value })
+                            }
+                            className="px-3 py-2 rounded-xl bg-white border border-[#DCD2C2] text-sm"
+                          />
+                          <input
+                            type="text"
+                            value={scannedForm.unit}
+                            onChange={(e) =>
+                              setScannedForm({ ...scannedForm, unit: e.target.value })
+                            }
+                            className="px-3 py-2 rounded-xl bg-white border border-[#DCD2C2] text-sm"
+                          />
+                        </div>
+                        <input
+                          type="text"
+                          placeholder="Где лежит (полка / коробка)"
+                          value={scannedForm.location}
+                          onChange={(e) =>
+                            setScannedForm({ ...scannedForm, location: e.target.value })
+                          }
+                          className="w-full px-3 py-2 rounded-xl bg-white border border-[#DCD2C2] text-sm"
+                        />
+                        <button
+                          type="submit"
+                          className="w-full py-2.5 rounded-xl bg-[#5B7065] text-white text-sm font-bold"
+                        >
+                          Сохранить в «Мои материалы»
+                        </button>
+                      </form>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {/* 7. СПИСОК ПОКУПОК */}
+              {activeTab === 'shopping' && (
+                <div className="max-w-3xl mx-auto space-y-4">
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      if (!newShopName.trim()) return;
+                      setShoppingList((prev) => [
+                        {
+                          id: 'sh_' + Date.now(),
+                          name: newShopName.trim(),
+                          projectTitle: 'Текущий проект',
+                          reason: newShopReason.trim() || 'Покупка под задачу',
+                          quantity: 1,
+                          unit: 'шт.',
+                          bought: false
+                        },
+                        ...prev
+                      ]);
+                      setNewShopName('');
+                      setNewShopReason('');
+                      showToast('Добавлено в список покупок');
+                    }}
+                    className="bg-white p-4 rounded-2xl border border-[#E8E0D4] flex flex-col sm:flex-row gap-2"
+                  >
+                    <input
+                      type="text"
+                      placeholder="Что докупить точечно..."
+                      value={newShopName}
+                      onChange={(e) => setNewShopName(e.target.value)}
+                      className="flex-1 px-3 py-2 rounded-xl bg-[#FAF7F2] border border-[#DCD2C2] text-sm"
+                    />
+                    <input
+                      type="text"
+                      placeholder="Для какого проекта?"
+                      value={newShopReason}
+                      onChange={(e) => setNewShopReason(e.target.value)}
+                      className="flex-1 px-3 py-2 rounded-xl bg-[#FAF7F2] border border-[#DCD2C2] text-sm"
+                    />
+                    <button
+                      type="submit"
+                      className="px-4 py-2 rounded-xl bg-[#C85A32] text-white text-xs font-bold"
+                    >
+                      + Добавить
+                    </button>
+                  </form>
+
+                  {shoppingList.map((item) => (
+                    <div
+                      key={item.id}
+                      onClick={() =>
+                        setShoppingList((prev) =>
+                          prev.map((i) =>
+                            i.id === item.id ? { ...i, bought: !i.bought } : i
+                          )
+                        )
+                      }
+                      className="bg-white p-4 rounded-2xl border border-[#E8E0D4] flex items-center justify-between cursor-pointer"
+                    >
+                      <div>
+                        <p
+                          className={`font-bold text-sm ${
+                            item.bought ? 'line-through text-[#8A7F70]' : ''
+                          }`}
+                        >
+                          {item.bought ? '✅' : '⬜'} {item.name}
+                        </p>
+                        <p className="text-xs text-[#7A6F61]">{item.reason}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </main>
+          </div>
+        );
+      }
+
+      const root = ReactDOM.createRoot(document.getElementById('root'));
+      root.render(<App />);
+    </script>
+  </body>
+</html>
