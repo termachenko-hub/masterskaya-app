@@ -59,26 +59,25 @@
           : null;
 
       // ========================================================================
-      // МУЛЬТЯШНЫЕ ПУШИСТИКИ ДЛЯ АВАТАРА ПО УМОЛЧАНИЮ
+      // МУЛЬТЯШНЫЕ ПУШИСТИКИ С ПРЕДМЕТАМИ РУКОДЕЛИЯ (БЕЗ ПОДПИСЕЙ)
       // ========================================================================
       const createFluffyAvatarUrl = (petId) => {
         const pets = {
-          cat_yarn: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" rx="100" fill="#FDEBD8"/><polygon points="48,88 60,34 92,70" fill="#E88D4F"/><polygon points="152,88 140,34 108,70" fill="#E88D4F"/><polygon points="56,82 64,46 84,68" fill="#F7B7A3"/><polygon points="144,82 136,46 116,68" fill="#F7B7A3"/><circle cx="100" cy="108" r="56" fill="#F29E5E"/><ellipse cx="100" cy="122" rx="34" ry="26" fill="#FFF7EE"/><circle cx="80" cy="100" r="7" fill="#2D2A26"/><circle cx="120" cy="100" r="7" fill="#2D2A26"/><circle cx="82" cy="98" r="2.5" fill="#FFFFFF"/><circle cx="122" cy="98" r="2.5" fill="#FFFFFF"/><ellipse cx="66" cy="114" rx="8" ry="5" fill="#F4A29E" opacity="0.7"/><ellipse cx="134" cy="114" rx="8" ry="5" fill="#F4A29E" opacity="0.7"/><polygon points="94,113 106,113 100,120" fill="#E06D6D"/><path d="M90 124 Q100 132 110 124" fill="none" stroke="#2D2A26" stroke-width="3" stroke-linecap="round"/><circle cx="152" cy="154" r="20" fill="#C85A32"/><path d="M138 148 Q152 140 166 152 M140 160 Q154 152 164 164" fill="none" stroke="#FDEBD8" stroke-width="2.5" stroke-linecap="round"/></svg>`,
-          bunny_craft: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" rx="100" fill="#EEF4F0"/><ellipse cx="76" cy="54" rx="16" ry="42" transform="rotate(-10 76 54)" fill="#FFFDF9" stroke="#D8CFC2" stroke-width="3"/><ellipse cx="124" cy="54" rx="16" ry="42" transform="rotate(10 124 54)" fill="#FFFDF9" stroke="#D8CFC2" stroke-width="3"/><ellipse cx="76" cy="56" rx="8" ry="30" transform="rotate(-10 76 56)" fill="#F7C5C0"/><ellipse cx="124" cy="56" rx="8" ry="30" transform="rotate(10 124 56)" fill="#F7C5C0"/><circle cx="100" cy="118" r="52" fill="#FFFDF9" stroke="#D8CFC2" stroke-width="3"/><circle cx="82" cy="110" r="6.5" fill="#2D2A26"/><circle cx="118" cy="110" r="6.5" fill="#2D2A26"/><circle cx="84" cy="108" r="2.2" fill="#FFFFFF"/><circle cx="120" cy="108" r="2.2" fill="#FFFFFF"/><ellipse cx="68" cy="122" rx="8" ry="5" fill="#F7B7B2" opacity="0.75"/><ellipse cx="132" cy="122" rx="8" ry="5" fill="#F7B7B2" opacity="0.75"/><circle cx="100" cy="121" r="5" fill="#E88B84"/><path d="M92 130 Q100 137 108 130" fill="none" stroke="#2D2A26" stroke-width="3" stroke-linecap="round"/></svg>`,
-          fox_brush: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" rx="100" fill="#FDF0EB"/><polygon points="44,92 54,32 94,68" fill="#D96236"/><polygon points="156,92 146,32 106,68" fill="#D96236"/><polygon points="54,84 60,44 86,68" fill="#2D2A26"/><polygon points="146,84 140,44 114,68" fill="#2D2A26"/><ellipse cx="100" cy="112" rx="58" ry="50" fill="#E56E40"/><path d="M44 114 Q74 102 100 126 Q126 102 156 114 Q146 160 100 162 Q54 160 44 114 Z" fill="#FFF9F2"/><circle cx="78" cy="104" r="6.5" fill="#2D2A26"/><circle cx="122" cy="104" r="6.5" fill="#2D2A26"/><circle cx="80" cy="102" r="2.2" fill="#FFFFFF"/><circle cx="124" cy="102" r="2.2" fill="#FFFFFF"/><circle cx="100" cy="124" r="6" fill="#2D2A26"/><path d="M91 134 Q100 141 109 134" fill="none" stroke="#2D2A26" stroke-width="3" stroke-linecap="round"/></svg>`,
-          owl_cozy: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" rx="100" fill="#F3EFE6"/><polygon points="52,66 46,36 78,54" fill="#8C735B"/><polygon points="148,66 154,36 122,54" fill="#8C735B"/><circle cx="100" cy="112" r="56" fill="#9C8269"/><circle cx="78" cy="104" r="22" fill="#FAF6EE" stroke="#6E5844" stroke-width="3"/><circle cx="122" cy="104" r="22" fill="#FAF6EE" stroke="#6E5844" stroke-width="3"/><circle cx="78" cy="104" r="8" fill="#2D2A26"/><circle cx="122" cy="104" r="8" fill="#2D2A26"/><circle cx="81" cy="101" r="3" fill="#FFFFFF"/><circle cx="125" cy="101" r="3" fill="#FFFFFF"/><polygon points="93,116 107,116 100,130" fill="#E5A93B"/><path d="M74 142 Q100 156 126 142" fill="none" stroke="#FAF6EE" stroke-width="4" stroke-linecap="round"/></svg>`,
-          hedgehog_pins: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" rx="100" fill="#F7F0E4"/><circle cx="100" cy="106" r="62" fill="#6E5844"/><circle cx="100" cy="118" r="46" fill="#F3D8BE"/><circle cx="82" cy="110" r="6" fill="#2D2A26"/><circle cx="118" cy="110" r="6" fill="#2D2A26"/><circle cx="84" cy="108" r="2" fill="#FFFFFF"/><circle cx="120" cy="108" r="2" fill="#FFFFFF"/><circle cx="100" cy="123" r="6" fill="#3D2E22"/><ellipse cx="68" cy="122" rx="7" ry="4.5" fill="#E89B92" opacity="0.7"/><ellipse cx="132" cy="122" rx="7" ry="4.5" fill="#E89B92" opacity="0.7"/><path d="M92 132 Q100 138 108 132" fill="none" stroke="#3D2E22" stroke-width="3" stroke-linecap="round"/></svg>`
+          cat_yarn: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" rx="100" fill="#FDEBD8"/><polygon points="48,86 60,34 90,68" fill="#E88D4F"/><polygon points="152,86 140,34 110,68" fill="#E88D4F"/><circle cx="100" cy="102" r="52" fill="#F29E5E"/><ellipse cx="100" cy="115" rx="31" ry="23" fill="#FFF7EE"/><circle cx="81" cy="96" r="6.5" fill="#2D2A26"/><circle cx="119" cy="96" r="6.5" fill="#2D2A26"/><circle cx="83" cy="94" r="2.2" fill="#FFFFFF"/><circle cx="121" cy="94" r="2.2" fill="#FFFFFF"/><polygon points="94,107 106,107 100,113" fill="#E06D6D"/><path d="M91 117 Q100 124 109 117" fill="none" stroke="#2D2A26" stroke-width="2.8" stroke-linecap="round"/><circle cx="144" cy="154" r="22" fill="#C85A32"/><path d="M126 148 Q144 138 162 150 M128 160 Q146 150 160 164 M136 134 Q146 152 142 174" fill="none" stroke="#FDEBD8" stroke-width="2.4" stroke-linecap="round"/></svg>`,
+          hedgehog_needles: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" rx="100" fill="#F4EFE6"/><line x1="36" y1="158" x2="164" y2="112" stroke="#B8864B" stroke-width="5" stroke-linecap="round"/><circle cx="166" cy="111" r="7" fill="#C85A32"/><line x1="42" y1="122" x2="160" y2="162" stroke="#9C7344" stroke-width="5" stroke-linecap="round"/><circle cx="162" cy="163" r="7" fill="#5B7065"/><circle cx="100" cy="102" r="56" fill="#6E5844"/><circle cx="100" cy="114" r="42" fill="#F3D8BE"/><circle cx="83" cy="106" r="6" fill="#2D2A26"/><circle cx="117" cy="106" r="6" fill="#2D2A26"/><circle cx="85" cy="104" r="2" fill="#FFFFFF"/><circle cx="119" cy="104" r="2" fill="#FFFFFF"/><circle cx="100" cy="118" r="5.5" fill="#3D2E22"/><path d="M92 126 Q100 132 108 126" fill="none" stroke="#3D2E22" stroke-width="2.8" stroke-linecap="round"/></svg>`,
+          bunny_button: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" rx="100" fill="#EEF4F0"/><ellipse cx="76" cy="52" rx="15" ry="38" transform="rotate(-10 76 52)" fill="#FFFDF9" stroke="#D8CFC2" stroke-width="3"/><ellipse cx="124" cy="52" rx="15" ry="38" transform="rotate(10 124 52)" fill="#FFFDF9" stroke="#D8CFC2" stroke-width="3"/><ellipse cx="76" cy="54" rx="7.5" ry="27" transform="rotate(-10 76 54)" fill="#F7C5C0"/><ellipse cx="124" cy="54" rx="7.5" ry="27" transform="rotate(10 124 54)" fill="#F7C5C0"/><circle cx="100" cy="110" r="48" fill="#FFFDF9" stroke="#D8CFC2" stroke-width="3"/><circle cx="82" cy="104" r="6" fill="#2D2A26"/><circle cx="118" cy="104" r="6" fill="#2D2A26"/><circle cx="100" cy="114" r="4.5" fill="#E88B84"/><path d="M92 122 Q100 128 108 122" fill="none" stroke="#2D2A26" stroke-width="2.8" stroke-linecap="round"/><circle cx="146" cy="152" r="20" fill="#E07A5F" stroke="#9E4724" stroke-width="2.5"/><circle cx="141" cy="147" r="2.5" fill="#FFFDF9"/><circle cx="151" cy="147" r="2.5" fill="#FFFDF9"/><circle cx="141" cy="157" r="2.5" fill="#FFFDF9"/><circle cx="151" cy="157" r="2.5" fill="#FFFDF9"/></svg>`,
+          fox_brush: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" rx="100" fill="#FDF0EB"/><polygon points="46,88 56,34 92,66" fill="#D96236"/><polygon points="154,88 144,34 108,66" fill="#D96236"/><ellipse cx="100" cy="106" r="52" rx="54" ry="46" fill="#E56E40"/><path d="M48 108 Q76 98 100 118 Q124 98 152 108 Q142 150 100 152 Q58 150 48 108 Z" fill="#FFF9F2"/><circle cx="79" cy="100" r="6" fill="#2D2A26"/><circle cx="121" cy="100" r="6" fill="#2D2A26"/><circle cx="100" cy="117" r="5.5" fill="#2D2A26"/><path d="M92 126 Q100 132 108 126" fill="none" stroke="#2D2A26" stroke-width="2.8" stroke-linecap="round"/><line x1="126" y1="168" x2="162" y2="128" stroke="#A67449" stroke-width="5" stroke-linecap="round"/><path d="M160 130 Q174 114 166 106 Q156 102 156 124 Z" fill="#5B7065"/></svg>`,
+          owl_spool: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" rx="100" fill="#F3EFE6"/><circle cx="100" cy="106" r="52" fill="#9C8269"/><circle cx="79" cy="99" r="19" fill="#FAF6EE" stroke="#6E5844" stroke-width="3"/><circle cx="121" cy="99" r="19" fill="#FAF6EE" stroke="#6E5844" stroke-width="3"/><circle cx="79" cy="99" r="7" fill="#2D2A26"/><circle cx="121" cy="99" r="7" fill="#2D2A26"/><polygon points="94,110 106,110 100,122" fill="#E5A93B"/><rect x="130" y="134" width="32" height="36" rx="5" fill="#E5B84B" stroke="#8C6D46" stroke-width="2.5"/><rect x="133" y="140" width="26" height="24" rx="2" fill="#C85A32"/></svg>`
         };
-        const svg = pets[petId] || pets.cat_yarn;
-        return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
+        return `data:image/svg+xml;utf8,${encodeURIComponent(pets[petId] || pets.cat_yarn)}`;
       };
 
       const FLUFFY_AVATARS = [
-        { id: 'cat_yarn', label: 'Котик с клубком', url: createFluffyAvatarUrl('cat_yarn') },
-        { id: 'bunny_craft', label: 'Зайка-рукодельник', url: createFluffyAvatarUrl('bunny_craft') },
-        { id: 'fox_brush', label: 'Лисёнок-художник', url: createFluffyAvatarUrl('fox_brush') },
-        { id: 'owl_cozy', label: 'Совушка-мастер', url: createFluffyAvatarUrl('owl_cozy') },
-        { id: 'hedgehog_pins', label: 'Ёжик-игольница', url: createFluffyAvatarUrl('hedgehog_pins') }
+        { id: 'cat_yarn', url: createFluffyAvatarUrl('cat_yarn') },
+        { id: 'hedgehog_needles', url: createFluffyAvatarUrl('hedgehog_needles') },
+        { id: 'bunny_button', url: createFluffyAvatarUrl('bunny_button') },
+        { id: 'fox_brush', url: createFluffyAvatarUrl('fox_brush') },
+        { id: 'owl_spool', url: createFluffyAvatarUrl('owl_spool') }
       ];
 
       const getDefaultFluffyForUser = (seedStr = '') => {
@@ -89,7 +88,24 @@
       };
 
       // ========================================================================
-      // БАЗОВЫЕ ШАБЛОНЫ ЭТАПОВ (В ИНФИНИТИВЕ)
+      // ЭСТЕТИЧНЫЕ ГРАФИЧЕСКИЕ ОБЛОЖКИ ДЛЯ МАТЕРИАЛОВ (ПОВЕРХ РЕАЛЬНОГО ФОТО)
+      // ========================================================================
+      const createGraphicCoverUrl = (category = '') => {
+        const c = category.toLowerCase();
+        if (c.includes('крас') || c.includes('отдел')) {
+          return `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240"><defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#E6EFEA"/><stop offset="100%" stop-color="#C8DBD1"/></linearGradient></defs><rect width="400" height="240" fill="url(#g1)"/><circle cx="315" cy="56" r="64" fill="#5B7065" opacity="0.18"/><rect x="142" y="64" width="116" height="122" rx="14" fill="#FFFFFF" stroke="#5B7065" stroke-width="3"/><rect x="142" y="102" width="116" height="44" fill="#5B7065" opacity="0.85"/><path d="M168 64 V46 Q200 34 232 46 V64" fill="none" stroke="#5B7065" stroke-width="4"/></svg>`)}`;
+        }
+        if (c.includes('фурн') || c.includes('инструм')) {
+          return `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240"><defs><linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FBF4E4"/><stop offset="100%" stop-color="#EFE0BE"/></linearGradient></defs><rect width="400" height="240" fill="url(#g2)"/><circle cx="85" cy="185" r="70" fill="#D4A024" opacity="0.16"/><circle cx="155" cy="115" r="24" fill="none" stroke="#9C7324" stroke-width="6"/><circle cx="245" cy="115" r="24" fill="none" stroke="#9C7324" stroke-width="6"/><rect x="155" y="109" width="90" height="12" rx="6" fill="#C89228"/></svg>`)}`;
+        }
+        if (c.includes('бумаг') || c.includes('декор')) {
+          return `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240"><defs><linearGradient id="g3" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FDF2EE"/><stop offset="100%" stop-color="#F5DDD4"/></linearGradient></defs><rect width="400" height="240" fill="url(#g3)"/><rect x="128" y="48" width="110" height="142" rx="10" transform="rotate(-6 183 119)" fill="#FFFDF9" stroke="#C85A32" stroke-width="2.5"/><rect x="166" y="56" width="110" height="142" rx="10" transform="rotate(6 221 127)" fill="#FFFFFF" stroke="#5B7065" stroke-width="2.5"/></svg>`)}`;
+        }
+        return `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240"><defs><linearGradient id="g0" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#F9ECE6"/><stop offset="100%" stop-color="#EED4C8"/></linearGradient></defs><rect width="400" height="240" fill="url(#g0)"/><circle cx="176" cy="126" r="54" fill="#C85A32" opacity="0.88"/><circle cx="234" cy="138" r="38" fill="#E07A5F" opacity="0.85"/><path d="M135 114 Q176 92 216 122 M142 142 Q184 122 216 148" fill="none" stroke="#FFF9F4" stroke-width="3" stroke-linecap="round"/></svg>`)}`;
+      };
+
+      // ========================================================================
+      // БАЗОВЫЕ ШАБЛОНЫ ЭТАПОВ И НАПРАВЛЕНИЯ
       // ========================================================================
       const CRAFT_CATEGORIES = [
         'Реставрация и переделка мебели',
@@ -139,10 +155,68 @@
         { category: 'Декор интерьера, роспись и декупаж', title: 'Покрыть лаком', usage_count: 96 }
       ];
 
+      const SHOWCASE_MARKETPLACE = [
+        {
+          id: 'sh_mc_1',
+          title: 'Авторские МК по вышивке брошей и украшений ручной работы',
+          studio: 'TeamTim Accessories',
+          url: 'https://vk.ru/teamtim_accessories',
+          category: 'Вышивка и создание брошей / украшений',
+          format: 'PDF + видео',
+          cover: createGraphicCoverUrl('Вышивка и создание брошей / украшений'),
+          description: 'Мастер-классы по созданию объёмных ботанических брошей с бисером, пайетками и мулине.'
+        },
+        {
+          id: 'sh_mc_2',
+          title: 'Переделка и обновление мебели: подготовка, окрашивание и фурнитура',
+          studio: 'Мастерская «Тёплое дерево»',
+          url: 'https://vk.ru',
+          category: 'Реставрация и переделка мебели',
+          format: 'Пошаговый курс',
+          cover: createGraphicCoverUrl('Реставрация и переделка мебели'),
+          description: 'Последовательность очистки, шлифовки, грунтования и нанесения финишного покрытия.'
+        },
+        {
+          id: 'sh_mc_3',
+          title: 'Текстильные изделия и аксессуары: раскрой, сборка и ВТО',
+          studio: 'Студия «Нить и форма»',
+          url: 'https://vk.ru',
+          category: 'Шитьё и текстильные изделия',
+          format: 'Выкройки + разбор',
+          cover: createGraphicCoverUrl('Шитьё и текстильные изделия'),
+          description: 'Практические приёмы аккуратной сборки, обработки краёв и установки фурнитуры.'
+        }
+      ];
+
       const normalizeStepTitle = (raw) => {
         const cleaned = (raw || '').trim().replace(/\s+/g, ' ');
         if (!cleaned) return '';
         return cleaned.charAt(0).toUpperCase() + cleaned.slice(1);
+      };
+
+      const getEncouragementPhrase = (daysCount) => {
+        if (daysCount === 0) {
+          return 'Отметьте первый день без покупок — полочка запасов уже ждёт!';
+        }
+        if (daysCount === 7) {
+          return '7 дней без покупок! Молодец, дорогой хомячок! Запасы в безопасности!';
+        }
+        if (daysCount === 14) {
+          return '14 дней без покупок! Хомячьи закрома пущены в дело с умом!';
+        }
+        if (daysCount === 21) {
+          return '21 день без покупок! Настоящий марафон бережного творчества!';
+        }
+        if (daysCount === 30) {
+          return '30 дней без покупок! Легенда мастерской и гроза лишних корзин!';
+        }
+        const phrases = [
+          `${daysCount} дн. без покупок! Отличный темп — творим из того, что уже есть!`,
+          `${daysCount} дн. без покупок! Хомячок доволен: ни один моток не остался без дела!`,
+          `${daysCount} дн. без покупок! Мастерская пускает в ход свои сокровища!`,
+          `${daysCount} дн. без покупок! Выдержка уровня «мастер своего дела»!`
+        ];
+        return phrases[daysCount % phrases.length];
       };
 
       // ========================================================================
@@ -190,18 +264,6 @@
           reader.readAsDataURL(file);
         });
 
-      const createIllustrationUrl = (type, bg, accent) => {
-        const svgs = {
-          yarn: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" fill="${bg}"/><circle cx="82" cy="105" r="46" fill="${accent}"/><circle cx="132" cy="118" r="36" fill="#e07a5f"/></svg>`
-        };
-        return `data:image/svg+xml;utf8,${encodeURIComponent(svgs[type] || svgs.yarn)}`;
-      };
-
-      const INITIAL_MATERIALS = [];
-      const INITIAL_PROJECTS = [];
-      const INITIAL_MASTERCLASSES = [];
-      const INITIAL_SHOPPING_LIST = [];
-
       // ========================================================================
       // ЭКРАН ВХОДА, РЕГИСТРАЦИИ И ВОССТАНОВЛЕНИЯ ПАРОЛЯ
       // ========================================================================
@@ -224,7 +286,7 @@
               if (error) throw error;
               setMsg({
                 type: 'ok',
-                text: 'Аккаунт создан! Если вход не выполнился автоматически, переключитесь на вкладку «Вход».'
+                text: 'Аккаунт создан. Если вход не выполнился автоматически, переключитесь на вкладку «Вход».'
               });
             } else {
               const { error } = await supabase.auth.signInWithPassword({ email, password });
@@ -241,7 +303,7 @@
           if (!email.trim()) {
             setMsg({
               type: 'err',
-              text: 'Введите ваш email в поле выше, чтобы получить ссылку для сброса пароля.'
+              text: 'Укажите адрес электронной почты для отправки ссылки восстановления.'
             });
             return;
           }
@@ -254,10 +316,10 @@
             if (error) throw error;
             setMsg({
               type: 'ok',
-              text: 'Письмо для сброса пароля отправлено! Откройте почту и перейдите по ссылке.'
+              text: 'Письмо для сброса пароля отправлено. Проверьте почту и перейдите по ссылке.'
             });
           } catch (err) {
-            setMsg({ type: 'err', text: err.message || 'Не удалось отправить письмо для сброса' });
+            setMsg({ type: 'err', text: err.message || 'Не удалось отправить письмо' });
           } finally {
             setLoading(false);
           }
@@ -266,7 +328,7 @@
         const handleUpdateNewPassword = async (e) => {
           e.preventDefault();
           if (newPassword.length < 6) {
-            setMsg({ type: 'err', text: 'Пароль должен содержать минимум 6 символов.' });
+            setMsg({ type: 'err', text: 'Минимум 6 символов.' });
             return;
           }
           setLoading(true);
@@ -277,7 +339,7 @@
             setNewPassword('');
             if (onRecoveryDone) onRecoveryDone();
           } catch (err) {
-            setMsg({ type: 'err', text: err.message || 'Ошибка при обновлении пароля' });
+            setMsg({ type: 'err', text: err.message || 'Ошибка обновления пароля' });
           } finally {
             setLoading(false);
           }
@@ -291,23 +353,20 @@
                   <div className="w-14 h-14 rounded-2xl bg-[#5B7065] text-white flex items-center justify-center mx-auto text-2xl shadow-md">
                     🔑
                   </div>
-                  <h1 className="text-xl font-bold text-[#2D2A26]">Придумайте новый пароль</h1>
-                  <p className="text-xs text-[#6E655A]">
-                    Введите новый пароль для входа в вашу мастерскую
-                  </p>
+                  <h1 className="text-xl font-bold text-[#2D2A26]">Новый пароль</h1>
                 </div>
 
                 <form onSubmit={handleUpdateNewPassword} className="space-y-4">
                   <div>
                     <label className="block text-xs font-semibold text-[#5C5449] mb-1">
-                      Новый пароль (минимум 6 символов)
+                      Пароль
                     </label>
                     <div className="relative">
                       <input
                         type={showPassword ? 'text' : 'password'}
                         required
                         minLength={6}
-                        placeholder="Новый пароль"
+                        placeholder="Введите пароль"
                         value={newPassword}
                         onChange={(e) => setNewPassword(e.target.value)}
                         className="w-full pl-3.5 pr-11 py-2.5 rounded-xl bg-[#FAF7F2] border border-[#DCD2C2] text-sm"
@@ -315,7 +374,7 @@
                       <button
                         type="button"
                         onClick={() => setShowPassword((prev) => !prev)}
-                        className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-[#7A6F61] hover:text-[#2D2A26]"
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-[#7A6F61]"
                         title={showPassword ? 'Скрыть пароль' : 'Показать пароль'}
                       >
                         {showPassword ? '🙈' : '👁️'}
@@ -340,7 +399,7 @@
                     disabled={loading}
                     className="w-full py-3 rounded-xl bg-[#C85A32] hover:bg-[#B24C27] text-white text-sm font-bold shadow-sm transition"
                   >
-                    {loading ? 'Сохраняем...' : 'Сохранить новый пароль и войти'}
+                    {loading ? 'Сохранение...' : 'Сохранить пароль'}
                   </button>
                 </form>
               </div>
@@ -356,9 +415,6 @@
                   ✂️
                 </div>
                 <h1 className="text-2xl font-bold text-[#2D2A26]">Мастерская</h1>
-                <p className="text-xs text-[#6E655A]">
-                  Личный учет запасов по фото, проекты с чек-листами и библиотека МК
-                </p>
               </div>
 
               <div className="flex bg-[#F5F0E6] p-1 rounded-2xl">
@@ -391,12 +447,12 @@
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div>
                   <label className="block text-xs font-semibold text-[#5C5449] mb-1">
-                    Электронная почта
+                    Email
                   </label>
                   <input
                     type="email"
                     required
-                    placeholder="name@example.com"
+                    placeholder="Введите email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF7F2] border border-[#DCD2C2] text-sm"
@@ -406,7 +462,7 @@
                 <div>
                   <div className="flex items-center justify-between mb-1">
                     <label className="block text-xs font-semibold text-[#5C5449]">
-                      Пароль (минимум 6 символов)
+                      Пароль
                     </label>
                     {!isRegister && (
                       <button
@@ -425,7 +481,7 @@
                       type={showPassword ? 'text' : 'password'}
                       required
                       minLength={6}
-                      placeholder="••••••"
+                      placeholder="Введите пароль"
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       className="w-full pl-3.5 pr-11 py-2.5 rounded-xl bg-[#FAF7F2] border border-[#DCD2C2] text-sm"
@@ -433,7 +489,7 @@
                     <button
                       type="button"
                       onClick={() => setShowPassword((prev) => !prev)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-[#7A6F61] hover:text-[#2D2A26]"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-[#7A6F61]"
                       title={showPassword ? 'Скрыть пароль' : 'Показать пароль'}
                     >
                       {showPassword ? '🙈' : '👁️'}
@@ -458,11 +514,7 @@
                   disabled={loading}
                   className="w-full py-3 rounded-xl bg-[#C85A32] hover:bg-[#B24C27] text-white text-sm font-bold shadow-sm transition"
                 >
-                  {loading
-                    ? 'Подключаемся...'
-                    : isRegister
-                    ? 'Создать личную мастерскую'
-                    : 'Войти в мастерскую'}
+                  {loading ? 'Выполняется...' : isRegister ? 'Зарегистрироваться' : 'Войти'}
                 </button>
               </form>
             </div>
@@ -478,7 +530,7 @@
         stepTemplates,
         onSelectStep,
         onSaveNewTemplate,
-        placeholder = 'Начните вводить этап (например: Зашкурить, Вышить...)'
+        placeholder = 'Введите название этапа'
       }) {
         const [query, setQuery] = useState('');
         const [open, setOpen] = useState(false);
@@ -574,7 +626,7 @@
                 {otherMatches.length > 0 && (
                   <div className="pt-1 border-t border-[#EFE8DC]">
                     <p className="px-2 pb-1 text-[11px] font-bold text-[#7A6F61]">
-                      Найдено в других направлениях:
+                      Другие категории:
                     </p>
                     {otherMatches.map((tpl) => (
                       <button
@@ -632,32 +684,36 @@
         const [userProfile, setUserProfile] = useState(null);
 
         const [activeTab, setActiveTab] = useState('projects');
+
         const [materials, setMaterials] = useState(() => {
           try {
-            return JSON.parse(localStorage.getItem('m_mats')) || INITIAL_MATERIALS;
+            return JSON.parse(localStorage.getItem('m_mats')) || [];
           } catch {
-            return INITIAL_MATERIALS;
+            return [];
           }
         });
+
         const [projects, setProjects] = useState(() => {
           try {
-            return JSON.parse(localStorage.getItem('m_projs')) || INITIAL_PROJECTS;
+            return JSON.parse(localStorage.getItem('m_projs')) || [];
           } catch {
-            return INITIAL_PROJECTS;
+            return [];
           }
         });
+
         const [masterclasses, setMasterclasses] = useState(() => {
           try {
-            return JSON.parse(localStorage.getItem('m_mcs')) || INITIAL_MASTERCLASSES;
+            return JSON.parse(localStorage.getItem('m_mcs')) || [];
           } catch {
-            return INITIAL_MASTERCLASSES;
+            return [];
           }
         });
+
         const [shoppingList, setShoppingList] = useState(() => {
           try {
-            return JSON.parse(localStorage.getItem('m_shop')) || INITIAL_SHOPPING_LIST;
+            return JSON.parse(localStorage.getItem('m_shop')) || [];
           } catch {
-            return INITIAL_SHOPPING_LIST;
+            return [];
           }
         });
 
@@ -667,6 +723,39 @@
             return Array.isArray(saved) && saved.length > 0 ? saved : DEFAULT_STEP_TEMPLATES;
           } catch {
             return DEFAULT_STEP_TEMPLATES;
+          }
+        });
+
+        // Пользовательские доски для объединения материалов по изделиям
+        const [itemBoards, setItemBoards] = useState(() => {
+          try {
+            return JSON.parse(localStorage.getItem('m_boards')) || [];
+          } catch {
+            return [];
+          }
+        });
+
+        // Пользовательские названия хранилищ
+        const [storagePlaces, setStoragePlaces] = useState(() => {
+          try {
+            return JSON.parse(localStorage.getItem('m_storages')) || [];
+          } catch {
+            return [];
+          }
+        });
+
+        // Действующий трекер «Без покупок» (отмеченные дни и цель)
+        const [noBuyTracker, setNoBuyTracker] = useState(() => {
+          try {
+            return (
+              JSON.parse(localStorage.getItem('m_nobuy')) || {
+                enabled: true,
+                goalDays: 30,
+                checkedDays: []
+              }
+            );
+          } catch {
+            return { enabled: true, goalDays: 30, checkedDays: [] };
           }
         });
 
@@ -690,16 +779,10 @@
           }
         });
 
-        const [noBuyMode, setNoBuyMode] = useState({
-          enabled: true,
-          goalDays: 30,
-          currentStreak: 12
-        });
-
         const [toast, setToast] = useState(null);
         const showToast = (message) => {
           setToast(message);
-          setTimeout(() => setToast(null), 3500);
+          setTimeout(() => setToast(null), 4000);
         };
 
         useEffect(() => {
@@ -709,9 +792,22 @@
             localStorage.setItem('m_mcs', JSON.stringify(masterclasses));
             localStorage.setItem('m_shop', JSON.stringify(shoppingList));
             localStorage.setItem('m_step_templates', JSON.stringify(stepTemplates));
+            localStorage.setItem('m_boards', JSON.stringify(itemBoards));
+            localStorage.setItem('m_storages', JSON.stringify(storagePlaces));
+            localStorage.setItem('m_nobuy', JSON.stringify(noBuyTracker));
             localStorage.setItem('m_profile', JSON.stringify(localProfile));
           } catch {}
-        }, [materials, projects, masterclasses, shoppingList, stepTemplates, localProfile]);
+        }, [
+          materials,
+          projects,
+          masterclasses,
+          shoppingList,
+          stepTemplates,
+          itemBoards,
+          storagePlaces,
+          noBuyTracker,
+          localProfile
+        ]);
 
         useEffect(() => {
           if (!supabase) return;
@@ -759,13 +855,6 @@
                   prof.favorite_category || prev.favorite_category || CRAFT_CATEGORIES[0],
                 avatar_url: resolvedAvatar
               }));
-              if (typeof prof.no_buy_enabled === 'boolean') {
-                setNoBuyMode({
-                  enabled: prof.no_buy_enabled,
-                  goalDays: prof.no_buy_goal_days || 30,
-                  currentStreak: prof.no_buy_streak || 0
-                });
-              }
               if (prof.favorite_category) {
                 setNewProjCategory(prof.favorite_category);
               }
@@ -776,9 +865,6 @@
                 bio: '',
                 favorite_category: CRAFT_CATEGORIES[0],
                 avatar_url: defaultAvatar,
-                no_buy_enabled: true,
-                no_buy_goal_days: 30,
-                no_buy_streak: 0,
                 ai_requests_used: 0,
                 ai_requests_limit: 15
               };
@@ -799,13 +885,16 @@
                   category: m.category,
                   quantity: Number(m.quantity),
                   unit: m.unit,
-                  location: m.location,
-                  color: m.color || 'Не указан',
-                  image: m.image_url || createIllustrationUrl('yarn', '#f8ece7', '#c85a32'),
+                  location: m.location || '',
+                  board: m.board || '',
+                  color: m.color || '',
+                  coverUrl: m.cover_url || createGraphicCoverUrl(m.category),
+                  photoUrl: m.image_url || '',
                   tags: m.tags || []
                 }))
               );
             }
+
             if (projs) {
               setProjects(
                 projs.map((p) => ({
@@ -826,6 +915,7 @@
                 }))
               );
             }
+
             if (tpls && tpls.length > 0) {
               setStepTemplates(tpls);
             }
@@ -853,8 +943,16 @@
           }
         };
 
+        const registerStoragePlace = (placeName) => {
+          const clean = (placeName || '').trim();
+          if (!clean) return;
+          setStoragePlaces((prev) =>
+            prev.some((s) => s.toLowerCase() === clean.toLowerCase()) ? prev : [...prev, clean]
+          );
+        };
+
         // ====================================================================
-        // ПРОФИЛЬ ПОЛЬЗОВАТЕЛЯ (ОТКРЫВАЕТСЯ ПО КЛИКУ НА ИКОНКУ В ШАПКЕ)
+        // ПРОФИЛЬ ПОЛЬЗОВАТЕЛЯ
         // ====================================================================
         const [profileFormName, setProfileFormName] = useState('');
         const [profileFormBio, setProfileFormBio] = useState('');
@@ -881,7 +979,7 @@
             setProfileAvatarBlob(compressed.blob);
             setProfileFormAvatar(compressed.dataUrl);
           } catch {
-            showToast('Не удалось обработать фотографию');
+            showToast('Не удалось обработать фото');
           }
         };
 
@@ -915,20 +1013,18 @@
 
           if (supabase && session?.user) {
             try {
-              const payload = {
-                id: session.user.id,
-                display_name: updatedLocal.display_name,
-                bio: updatedLocal.bio,
-                favorite_category: updatedLocal.favorite_category,
-                avatar_url: finalAvatarUrl,
-                no_buy_enabled: noBuyMode.enabled,
-                no_buy_goal_days: Number(noBuyMode.goalDays) || 30,
-                no_buy_streak: Number(noBuyMode.currentStreak) || 0,
-                updated_at: new Date().toISOString()
-              };
               const { data } = await supabase
                 .from('user_profiles')
-                .upsert([payload])
+                .upsert([
+                  {
+                    id: session.user.id,
+                    display_name: updatedLocal.display_name,
+                    bio: updatedLocal.bio,
+                    favorite_category: updatedLocal.favorite_category,
+                    avatar_url: finalAvatarUrl,
+                    updated_at: new Date().toISOString()
+                  }
+                ])
                 .select()
                 .maybeSingle();
               if (data) setUserProfile(data);
@@ -938,11 +1034,11 @@
           }
 
           setProfileSaving(false);
-          showToast('Профиль мастера сохранён!');
+          showToast('Профиль сохранён');
         };
 
         // ====================================================================
-        // СОЗДАНИЕ ПРОЕКТА И ОБЩАЯ БАЗА ЭТАПОВ
+        // СОЗДАНИЕ ПРОЕКТА И УПРАВЛЕНИЕ ЭТАПАМИ
         // ====================================================================
         const [isCreatingProject, setIsCreatingProject] = useState(false);
         const [projectFilter, setProjectFilter] = useState('Все');
@@ -1011,7 +1107,7 @@
           }
 
           setStepTemplates((prev) => [insertedRecord, ...prev]);
-          showToast(`Этап «${cleanTitle}» сохранён в общую базу подсказок`);
+          showToast(`Этап «${cleanTitle}» сохранён в общую базу`);
         };
 
         const addDraftStep = (title, fromExistingTemplate = false) => {
@@ -1076,7 +1172,7 @@
           setNewProjGoal('');
           setDraftSteps([]);
           setIsCreatingProject(false);
-          showToast('Новый проект добавлен!');
+          showToast('Проект создан');
         };
 
         const updateProjectSteps = (projectId, updaterFn) => {
@@ -1157,17 +1253,66 @@
         };
 
         // ====================================================================
-        // ОСТАЛЬНЫЕ РАЗДЕЛЫ (МАТЕРИАЛЫ, СКАНЕР, ПОКУПКИ)
+        // МАТЕРИАЛЫ: СОРТИРОВКА, ДОСКИ ИЗДЕЛИЙ, ХРАНИЛИЩА И ОТКРЫТИЕ КАРТОЧКИ
         // ====================================================================
         const [materialSearch, setMaterialSearch] = useState('');
+        const [materialSort, setMaterialSort] = useState('newest');
+        const [selectedBoardFilter, setSelectedBoardFilter] = useState('Все');
+        const [newBoardName, setNewBoardName] = useState('');
+        const [openedMaterialId, setOpenedMaterialId] = useState(null);
+
+        const openedMaterial = materials.find((m) => m.id === openedMaterialId) || null;
+
+        const handleCreateBoard = (e) => {
+          e.preventDefault();
+          const clean = newBoardName.trim();
+          if (!clean) return;
+          if (!itemBoards.some((b) => b.toLowerCase() === clean.toLowerCase())) {
+            setItemBoards((prev) => [...prev, clean]);
+          }
+          setNewBoardName('');
+          showToast(`Доска «${clean}» создана`);
+        };
+
+        const assignMaterialToBoard = (materialId, boardName) => {
+          setMaterials((prev) =>
+            prev.map((m) => (m.id === materialId ? { ...m, board: boardName } : m))
+          );
+          if (boardName && !itemBoards.includes(boardName)) {
+            setItemBoards((prev) => [...prev, boardName]);
+          }
+        };
+
+        const updateMaterialDetails = (materialId, patch) => {
+          if (patch.location) registerStoragePlace(patch.location);
+          setMaterials((prev) =>
+            prev.map((m) => (m.id === materialId ? { ...m, ...patch } : m))
+          );
+        };
+
+        const deleteMaterialItem = async (materialId) => {
+          setMaterials((prev) => prev.filter((m) => m.id !== materialId));
+          setOpenedMaterialId(null);
+          if (supabase && session?.user) {
+            try {
+              await supabase
+                .from('materials')
+                .delete()
+                .eq('id', materialId)
+                .eq('user_id', session.user.id);
+            } catch {}
+          }
+          showToast('Материал удалён');
+        };
+
+        // ====================================================================
+        // СКАНЕР ПО ФОТО (ГРАФИЧЕСКАЯ ОБЛОЖКА + СКРЫТОЕ РЕАЛЬНОЕ ФОТО)
+        // ====================================================================
         const [scanPreview, setScanPreview] = useState(null);
         const [scannedBlob, setScannedBlob] = useState(null);
         const [isScanning, setIsScanning] = useState(false);
         const [scannedForm, setScannedForm] = useState(null);
         const fileInputRef = useRef(null);
-
-        const [newShopName, setNewShopName] = useState('');
-        const [newShopReason, setNewShopReason] = useState('');
 
         const runAiScan = async (imageUrl, compressed = null) => {
           setScanPreview(imageUrl);
@@ -1187,13 +1332,14 @@
 
               setIsScanning(false);
               setScannedForm({
-                name: data.name || 'Распознанный материал',
+                name: data.name || '',
                 category: data.category || 'Текстиль и пряжа',
-                color: data.color || 'Не указан',
+                color: data.color || '',
                 quantity: Number(data.quantity) || 1,
                 unit: data.unit || 'шт.',
-                location: 'Полка в мастерской',
-                tags: data.tags || ['по фото']
+                location: '',
+                board: '',
+                tags: data.tags || []
               });
               if (typeof data.remainingQuota === 'number') {
                 setUserProfile((prev) =>
@@ -1201,13 +1347,12 @@
                     ? { ...prev, ai_requests_used: prev.ai_requests_limit - data.remainingQuota }
                     : prev
                 );
-                showToast(`Распознано! Осталось ИИ-сканов в этом месяце: ${data.remainingQuota}`);
+                showToast(`Распознано. Осталось ИИ-сканов: ${data.remainingQuota}`);
               }
               return;
             } catch (err) {
               setIsScanning(false);
-              showToast(err.message || 'Ошибка ИИ-сканера');
-              return;
+              showToast(err.message || 'Ошибка распознавания');
             }
           }
 
@@ -1219,6 +1364,7 @@
             quantity: 1,
             unit: 'шт.',
             location: '',
+            board: '',
             tags: []
           });
         };
@@ -1233,9 +1379,9 @@
 
         const handleSaveMaterial = async (e) => {
           e.preventDefault();
-          if (!scannedForm?.name) return;
+          if (!scannedForm?.name.trim()) return;
 
-          let finalUrl = scanPreview || createIllustrationUrl('yarn', '#f8ece7', '#c85a32');
+          let finalPhotoUrl = scanPreview || '';
           if (supabase && session?.user && scannedBlob) {
             try {
               const path = `${session.user.id}/${Date.now()}.jpg`;
@@ -1244,10 +1390,20 @@
                 .upload(path, scannedBlob, { contentType: 'image/jpeg' });
               if (!error) {
                 const { data } = supabase.storage.from('workshop-photos').getPublicUrl(path);
-                finalUrl = data.publicUrl;
+                finalPhotoUrl = data.publicUrl;
               }
             } catch {}
           }
+
+          const cleanLocation = (scannedForm.location || '').trim();
+          if (cleanLocation) registerStoragePlace(cleanLocation);
+
+          const cleanBoard = (scannedForm.board || '').trim();
+          if (cleanBoard && !itemBoards.includes(cleanBoard)) {
+            setItemBoards((prev) => [...prev, cleanBoard]);
+          }
+
+          const graphicCover = createGraphicCoverUrl(scannedForm.category);
 
           let newId = 'm_' + Date.now();
           if (supabase && session?.user) {
@@ -1256,13 +1412,13 @@
               .insert([
                 {
                   user_id: session.user.id,
-                  name: scannedForm.name,
+                  name: scannedForm.name.trim(),
                   category: scannedForm.category,
                   quantity: Number(scannedForm.quantity) || 1,
                   unit: scannedForm.unit || 'шт.',
-                  location: scannedForm.location || 'Полка',
-                  color: scannedForm.color,
-                  image_url: finalUrl,
+                  location: cleanLocation,
+                  color: scannedForm.color || '',
+                  image_url: finalPhotoUrl,
                   tags: scannedForm.tags || []
                 }
               ])
@@ -1274,17 +1430,115 @@
           setMaterials((prev) => [
             {
               id: newId,
-              ...scannedForm,
+              name: scannedForm.name.trim(),
+              category: scannedForm.category,
               quantity: Number(scannedForm.quantity) || 1,
-              image: finalUrl
+              unit: scannedForm.unit || 'шт.',
+              location: cleanLocation,
+              board: cleanBoard,
+              color: scannedForm.color || '',
+              coverUrl: graphicCover,
+              photoUrl: finalPhotoUrl,
+              tags: scannedForm.tags || []
             },
             ...prev
           ]);
+
           setScanPreview(null);
           setScannedBlob(null);
           setScannedForm(null);
-          showToast('Материал добавлен на склад!');
+          showToast('Материал добавлен в «Мои материалы»');
           setActiveTab('materials');
+        };
+
+        // ====================================================================
+        // ИДЕИ ИЗ ЗАПАСОВ
+        // ====================================================================
+        const [selectedStashIds, setSelectedStashIds] = useState([]);
+        const [generatedIdeas, setGeneratedIdeas] = useState([]);
+
+        const handleGenerateIdeasFromStash = () => {
+          const chosen = materials.filter((m) => selectedStashIds.includes(m.id));
+          if (chosen.length === 0) {
+            showToast('Выберите хотя бы один материал');
+            return;
+          }
+          const names = chosen.map((c) => c.name).join(', ');
+          setGeneratedIdeas([
+            {
+              id: 'idea_1_' + Date.now(),
+              title: `Изделие из имеющихся материалов (${names})`,
+              summary: 'Собрать проект полностью из запасов без покупки новых материалов.',
+              steps: [
+                'Разложить выбранные материалы и проверить остатки',
+                'Выполнить пробный узел, выкрас или деталь',
+                'Собрать изделие и оформить финиш'
+              ]
+            },
+            {
+              id: 'idea_2_' + Date.now(),
+              title: 'Мини-аксессуар или декор для дома',
+              summary: 'Быстрый проект на пару вечеров из остатков со склада.',
+              steps: [
+                'Определить размер и форму заготовки',
+                'Соединить элементы и обработать края'
+              ]
+            }
+          ]);
+        };
+
+        // ====================================================================
+        // МОИ МК И ВИТРИНА МК
+        // ====================================================================
+        const [mcTitle, setMcTitle] = useState('');
+        const [mcAuthor, setMcAuthor] = useState('');
+        const [mcUrl, setMcUrl] = useState('');
+        const [mcNotes, setMcNotes] = useState('');
+        const [mcFileName, setMcFileName] = useState('');
+
+        const handleAddUserMasterclass = (e) => {
+          e.preventDefault();
+          if (!mcTitle.trim()) return;
+          setMasterclasses((prev) => [
+            {
+              id: 'mc_' + Date.now(),
+              title: mcTitle.trim(),
+              author: mcAuthor.trim(),
+              url: mcUrl.trim(),
+              notes: mcNotes.trim(),
+              fileName: mcFileName
+            },
+            ...prev
+          ]);
+          setMcTitle('');
+          setMcAuthor('');
+          setMcUrl('');
+          setMcNotes('');
+          setMcFileName('');
+          showToast('Мастер-класс добавлен в «Мои МК»');
+        };
+
+        // ====================================================================
+        // СПИСОК ПОКУПОК
+        // ====================================================================
+        const [newShopName, setNewShopName] = useState('');
+        const [newShopReason, setNewShopReason] = useState('');
+
+        // ====================================================================
+        // ТРЕКЕР БЕЗ ПОКУПОК: ОТМЕТКА ДНЕЙ И ПООЩРЕНИЯ
+        // ====================================================================
+        const toggleNoBuyDay = (dayNum) => {
+          setNoBuyTracker((prev) => {
+            const exists = prev.checkedDays.includes(dayNum);
+            const nextDays = exists
+              ? prev.checkedDays.filter((d) => d !== dayNum)
+              : [...prev.checkedDays, dayNum].sort((a, b) => a - b);
+
+            if (!exists) {
+              showToast(getEncouragementPhrase(nextDays.length));
+            }
+            return { ...prev, checkedDays: nextDays };
+          });
         };
 
         if (isSupabaseConfigured && authLoading) {
@@ -1301,7 +1555,7 @@
               recoveryMode={true}
               onRecoveryDone={() => {
                 setIsPasswordRecovery(false);
-                showToast('Пароль успешно обновлён!');
+                showToast('Пароль обновлён');
               }}
             />
           );
@@ -1317,7 +1571,8 @@
 
         const userEmail = session?.user?.email || 'Автономный режим';
         const displayNameOrEmail =
-          localProfile.display_name || (session?.user?.email ? session.user.email.split('@')[0] : 'Мастер');
+          localProfile.display_name ||
+          (session?.user?.email ? session.user.email.split('@')[0] : 'Мастер');
         const currentAvatarUrl =
           localProfile.avatar_url || getDefaultFluffyForUser(session?.user?.email || '');
 
@@ -1325,6 +1580,29 @@
           projectFilter === 'Все'
             ? projects
             : projects.filter((p) => p.status === projectFilter);
+
+        const sortedAndFilteredMaterials = materials
+          .filter((m) => {
+            const matchesSearch =
+              !materialSearch.trim() ||
+              m.name.toLowerCase().includes(materialSearch.toLowerCase()) ||
+              (m.location || '').toLowerCase().includes(materialSearch.toLowerCase()) ||
+              (m.board || '').toLowerCase().includes(materialSearch.toLowerCase());
+            const matchesBoard =
+              selectedBoardFilter === 'Все' ||
+              (selectedBoardFilter === 'Без доски' ? !m.board : m.board === selectedBoardFilter);
+            return matchesSearch && matchesBoard;
+          })
+          .sort((a, b) => {
+            if (materialSort === 'name') return a.name.localeCompare(b.name, 'ru');
+            if (materialSort === 'category') return a.category.localeCompare(b.category, 'ru');
+            if (materialSort === 'location')
+              return (a.location || '').localeCompare(b.location || '', 'ru');
+            if (materialSort === 'quantity') return (b.quantity || 0) - (a.quantity || 0);
+            return 0;
+          });
+
+        const noBuyCount = noBuyTracker.checkedDays.length;
 
         return (
           <div className="min-h-screen pb-20 md:pb-12">
@@ -1345,39 +1623,32 @@
                     <h1 className="text-lg font-bold text-[#2D2A26]">Мастерская</h1>
                     <p className="text-xs text-[#7A6F61] hidden sm:block">
                       {isSupabaseConfigured
-                        ? `Осталось ИИ-сканов: ${remainingQuota}/${userProfile?.ai_requests_limit || 15}`
+                        ? `ИИ-сканов: ${remainingQuota}/${userProfile?.ai_requests_limit || 15}`
                         : 'Автономный режим'}
                     </p>
                   </div>
                 </div>
 
-                {/* ПРАВЫЙ ВЕРХНИЙ УГОЛ: БЫСТРЫЕ КНОПКИ + ИКОНКА ПРОФИЛЯ С EMAIL */}
                 <div className="flex items-center gap-2">
                   <button
-                    onClick={() => setNoBuyMode({ ...noBuyMode, enabled: !noBuyMode.enabled })}
-                    className={`hidden md:inline-flex px-3 py-1.5 rounded-xl text-xs font-semibold border ${
-                      noBuyMode.enabled
-                        ? 'bg-[#EEF4F0] border-[#5B7065]/40 text-[#3E5247]'
-                        : 'bg-[#F5F0E6] border-[#E0D6C6] text-[#7A6F61]'
-                    }`}
+                    type="button"
+                    onClick={() => setActiveTab('nobuy')}
+                    className="hidden sm:inline-flex px-3 py-1.5 rounded-xl text-xs font-semibold border bg-[#EEF4F0] border-[#5B7065]/40 text-[#3E5247]"
                   >
-                    {noBuyMode.enabled
-                      ? `🛡️ Без покупок: ${noBuyMode.currentStreak}/${noBuyMode.goalDays} дн.`
-                      : 'Без покупок: пауза'}
+                    🛡️ Без покупок: {noBuyCount}/{noBuyTracker.goalDays} дн.
                   </button>
 
                   <button
+                    type="button"
                     onClick={() => setActiveTab('scanner')}
                     className="bg-[#C85A32] hover:bg-[#B24C27] text-white text-xs sm:text-sm font-semibold px-3 py-2 rounded-xl shadow-sm"
                   >
                     📷 По фото
                   </button>
 
-                  {/* ИКОНКА ПРОФИЛЯ С EMAIL РЕГИСТРАЦИИ */}
                   <button
                     type="button"
                     onClick={openProfileTab}
-                    title="Открыть профиль мастера"
                     className={`flex items-center gap-2.5 pl-1.5 pr-3 py-1 rounded-2xl border transition ${
                       activeTab === 'profile'
                         ? 'bg-[#2D2A26] text-white border-[#2D2A26]'
@@ -1386,15 +1657,15 @@
                   >
                     <img
                       src={currentAvatarUrl}
-                      alt="Аватар мастера"
+                      alt=""
                       className="w-8 h-8 rounded-full object-cover bg-[#FDEBD8] border border-[#E5DCCD]"
                     />
                     <div className="text-left leading-tight">
-                      <p className="text-xs font-bold truncate max-w-[120px] sm:max-w-[160px]">
+                      <p className="text-xs font-bold truncate max-w-[110px] sm:max-w-[150px]">
                         {displayNameOrEmail}
                       </p>
                       <p
-                        className={`text-[10px] truncate max-w-[120px] sm:max-w-[180px] ${
+                        className={`text-[10px] truncate max-w-[110px] sm:max-w-[170px] ${
                           activeTab === 'profile' ? 'text-[#D6CEC2]' : 'text-[#7A6F61]'
                         }`}
                       >
@@ -1405,6 +1676,7 @@
 
                   {isSupabaseConfigured && session && (
                     <button
+                      type="button"
                       onClick={() => supabase.auth.signOut()}
                       className="px-2.5 py-2 rounded-xl bg-[#EFE8DC] hover:bg-[#E5DCCD] text-xs font-semibold text-[#5C5449]"
                     >
@@ -1419,11 +1691,16 @@
                 {[
                   ['projects', `Проекты (${projects.length})`],
                   ['materials', `Мои материалы (${materials.length})`],
+                  ['ideas', 'Идеи из запасов'],
+                  ['masterclasses', `Мои МК (${masterclasses.length})`],
+                  ['showcase', 'Витрина МК'],
+                  ['nobuy', `Без покупок (${noBuyCount})`],
                   ['scanner', 'Добавить по фото'],
                   ['shopping', `Покупки (${shoppingList.filter((s) => !s.bought).length})`]
                 ].map(([id, label]) => (
                   <button
                     key={id}
+                    type="button"
                     onClick={() => setActiveTab(id)}
                     className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition ${
                       activeTab === id
@@ -1449,7 +1726,7 @@
                       <div className="relative">
                         <img
                           src={profileFormAvatar}
-                          alt="Аватар профиля"
+                          alt=""
                           className="w-24 h-24 rounded-full object-cover bg-[#FDEBD8] border-2 border-[#E5DCCD] shadow-sm"
                         />
                         <button
@@ -1472,27 +1749,20 @@
                         <h2 className="text-xl font-bold text-[#2D2A26]">
                           {profileFormName || displayNameOrEmail}
                         </h2>
-                        <p className="text-xs font-medium text-[#5B7065]">
-                          ✉️ Аккаунт: {userEmail}
-                        </p>
-                        <p className="text-xs text-[#7A6F61]">
-                          Загрузите своё фото или выберите одного из пушистых помощников мастерской
-                        </p>
+                        <p className="text-xs font-medium text-[#5B7065]">{userEmail}</p>
                       </div>
                     </div>
 
-                    {/* ВЫБОР МУЛЬТЯШНЫХ ПУШИСТИКОВ ПО УМОЛЧАНИЮ */}
+                    {/* ВЫБОР ПУШИСТИКОВ БЕЗ ПОДПИСЕЙ */}
                     <div className="space-y-2.5">
                       <div className="flex items-center justify-between">
-                        <label className="text-xs font-bold text-[#5C5449]">
-                          Выбрать пушистика на аватар
-                        </label>
+                        <span className="text-xs font-bold text-[#5C5449]">Аватар</span>
                         <button
                           type="button"
                           onClick={() => avatarInputRef.current?.click()}
                           className="text-xs font-semibold text-[#C85A32] hover:underline"
                         >
-                          + Загрузить своё фото с устройства
+                          + Загрузить фото
                         </button>
                       </div>
 
@@ -1507,7 +1777,7 @@
                                 setProfileFormAvatar(pet.url);
                                 setProfileAvatarBlob(null);
                               }}
-                              className={`p-2 rounded-2xl border text-center transition flex flex-col items-center gap-1.5 ${
+                              className={`p-2 rounded-2xl border transition flex items-center justify-center ${
                                 selected
                                   ? 'bg-[#FAF7F2] border-[#C85A32] ring-2 ring-[#C85A32]/20'
                                   : 'bg-white border-[#EFE8DC] hover:bg-[#FAF7F2]'
@@ -1515,12 +1785,9 @@
                             >
                               <img
                                 src={pet.url}
-                                alt={pet.label}
-                                className="w-12 h-12 sm:w-14 sm:h-14 rounded-full"
+                                alt=""
+                                className="w-14 h-14 rounded-full"
                               />
-                              <span className="text-[10px] font-semibold text-[#5C5449] leading-tight">
-                                {pet.label}
-                              </span>
                             </button>
                           );
                         })}
@@ -1530,11 +1797,11 @@
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div>
                         <label className="block text-xs font-semibold text-[#5C5449] mb-1">
-                          Имя или творческий псевдоним
+                          Имя
                         </label>
                         <input
                           type="text"
-                          placeholder="Например: Ёся / Мастерская тепла"
+                          placeholder="Введите имя"
                           value={profileFormName}
                           onChange={(e) => setProfileFormName(e.target.value)}
                           className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF7F2] border border-[#DCD2C2] text-sm"
@@ -1543,7 +1810,7 @@
 
                       <div>
                         <label className="block text-xs font-semibold text-[#5C5449] mb-1">
-                          Основное направление (подставляется в новые проекты)
+                          Основное направление
                         </label>
                         <select
                           value={profileFormCategory}
@@ -1561,61 +1828,15 @@
 
                     <div>
                       <label className="block text-xs font-semibold text-[#5C5449] mb-1">
-                        О себе и своей мастерской
+                        Заметка о мастерской
                       </label>
                       <textarea
                         rows={3}
-                        placeholder="Что любите создавать, переделывать или коллекционировать..."
+                        placeholder="Введите заметку"
                         value={profileFormBio}
                         onChange={(e) => setProfileFormBio(e.target.value)}
                         className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF7F2] border border-[#DCD2C2] text-sm"
                       />
-                    </div>
-
-                    {/* НАСТРОЙКИ РЕЖИМА БЕЗ ПОКУПОК */}
-                    <div className="bg-[#FAF7F2] p-4 rounded-2xl border border-[#EFE8DC] flex flex-wrap items-center justify-between gap-3">
-                      <div>
-                        <p className="text-xs font-bold text-[#2D2A26]">
-                          🛡️ Режим «Без лишних покупок» (No-Buy)
-                        </p>
-                        <p className="text-[11px] text-[#7A6F61]">
-                          Помогает сначала использовать запасы со склада
-                        </p>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <label className="text-xs text-[#5C5449]">Цель (дней):</label>
-                        <input
-                          type="number"
-                          min={1}
-                          max={365}
-                          value={noBuyMode.goalDays}
-                          onChange={(e) =>
-                            setNoBuyMode({
-                              ...noBuyMode,
-                              goalDays: Number(e.target.value) || 30
-                            })
-                          }
-                          className="w-20 px-2.5 py-1.5 rounded-xl bg-white border border-[#DCD2C2] text-xs font-bold"
-                        />
-                      </div>
-                    </div>
-
-                    {/* СВОДКА СТАТИСТИКИ МАСТЕРСКОЙ */}
-                    <div className="grid grid-cols-3 gap-3 text-center">
-                      <div className="bg-[#FAF7F2] p-3 rounded-2xl border border-[#EFE8DC]">
-                        <p className="text-lg font-extrabold text-[#2D2A26]">{projects.length}</p>
-                        <p className="text-[11px] text-[#7A6F61]">Проектов</p>
-                      </div>
-                      <div className="bg-[#FAF7F2] p-3 rounded-2xl border border-[#EFE8DC]">
-                        <p className="text-lg font-extrabold text-[#2D2A26]">{materials.length}</p>
-                        <p className="text-[11px] text-[#7A6F61]">Материалов</p>
-                      </div>
-                      <div className="bg-[#FAF7F2] p-3 rounded-2xl border border-[#EFE8DC]">
-                        <p className="text-lg font-extrabold text-[#C85A32]">
-                          {remainingQuota}/{userProfile?.ai_requests_limit || 15}
-                        </p>
-                        <p className="text-[11px] text-[#7A6F61]">ИИ-сканов</p>
-                      </div>
                     </div>
 
                     <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
@@ -1626,7 +1847,9 @@
                           localStorage.removeItem('m_projs');
                           localStorage.removeItem('m_mcs');
                           localStorage.removeItem('m_shop');
-                          showToast('Локальный кэш браузера очищен');
+                          localStorage.removeItem('m_boards');
+                          localStorage.removeItem('m_storages');
+                          showToast('Локальный кэш очищен');
                         }}
                         className="px-3.5 py-2 rounded-xl bg-[#F5F0E6] text-xs font-semibold text-[#5C5449]"
                       >
@@ -1638,14 +1861,14 @@
                         disabled={profileSaving}
                         className="px-6 py-2.5 rounded-xl bg-[#C85A32] hover:bg-[#B24C27] text-white text-xs sm:text-sm font-bold shadow-sm"
                       >
-                        {profileSaving ? 'Сохраняем...' : 'Сохранить профиль'}
+                        {profileSaving ? 'Сохранение...' : 'Сохранить'}
                       </button>
                     </div>
                   </form>
                 </div>
               )}
 
-              {/* 1. ПРОЕКТЫ И ЧЕК-ЛИСТЫ ЭТАПОВ */}
+              {/* 1. ПРОЕКТЫ */}
               {activeTab === 'projects' && (
                 <div className="space-y-6">
                   <div className="bg-white p-4 rounded-2xl border border-[#E8E0D4] flex flex-wrap items-center justify-between gap-3">
@@ -1653,6 +1876,7 @@
                       {['Все', 'В планах', 'В работе', 'Завершено'].map((st) => (
                         <button
                           key={st}
+                          type="button"
                           onClick={() => setProjectFilter(st)}
                           className={`px-3 py-1.5 rounded-xl text-xs font-semibold ${
                             projectFilter === st
@@ -1670,17 +1894,16 @@
                       onClick={() => setIsCreatingProject((prev) => !prev)}
                       className="px-4 py-2 rounded-xl bg-[#C85A32] hover:bg-[#B24C27] text-white text-xs sm:text-sm font-bold shadow-sm"
                     >
-                      {isCreatingProject ? '✕ Закрыть форму' : '+ Новый проект'}
+                      {isCreatingProject ? '✕ Закрыть' : '+ Новый проект'}
                     </button>
                   </div>
 
-                  {/* ФОРМА СОЗДАНИЯ ПРОЕКТА */}
                   {isCreatingProject && (
                     <form
                       onSubmit={handleCreateProject}
                       className="bg-white rounded-3xl border border-[#E8E0D4] p-6 shadow-sm space-y-5"
                     >
-                      <h2 className="text-lg font-bold">Новый проект и список этапов</h2>
+                      <h2 className="text-lg font-bold">Новый проект</h2>
 
                       <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                         <div className="md:col-span-2">
@@ -1690,7 +1913,7 @@
                           <input
                             type="text"
                             required
-                            placeholder="Например: Перекрасить комод или Вышить брошь"
+                            placeholder="Введите название"
                             value={newProjTitle}
                             onChange={(e) => setNewProjTitle(e.target.value)}
                             className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF7F2] border border-[#DCD2C2] text-sm"
@@ -1716,7 +1939,7 @@
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                         <div>
                           <label className="block text-xs font-semibold text-[#5C5449] mb-1">
-                            Направление рукоделия / реставрации
+                            Направление
                           </label>
                           <select
                             value={newProjCategory}
@@ -1733,11 +1956,11 @@
 
                         <div>
                           <label className="block text-xs font-semibold text-[#5C5449] mb-1">
-                            Краткая цель / заметка
+                            Описание / цель
                           </label>
                           <input
                             type="text"
-                            placeholder="Что должно получиться в итоге..."
+                            placeholder="Введите описание"
                             value={newProjGoal}
                             onChange={(e) => setNewProjGoal(e.target.value)}
                             className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF7F2] border border-[#DCD2C2] text-sm"
@@ -1748,7 +1971,7 @@
                       <div className="space-y-2">
                         <div className="flex items-center justify-between gap-2">
                           <label className="text-xs font-semibold text-[#5C5449]">
-                            Добавить этапы (начните вводить — появятся совпадения из базы)
+                            Этапы проекта
                           </label>
                           <button
                             type="button"
@@ -1759,7 +1982,7 @@
                             }}
                             className="text-xs font-semibold text-[#C85A32] hover:underline"
                           >
-                            + Добавить все базовые этапы категории
+                            + Подставить базовые этапы категории
                           </button>
                         </div>
 
@@ -1773,9 +1996,6 @@
 
                       {draftSteps.length > 0 && (
                         <div className="bg-[#FAF7F2] p-3.5 rounded-2xl border border-[#EFE8DC] space-y-2">
-                          <p className="text-xs font-bold text-[#5C5449]">
-                            Этапы проекта ({draftSteps.length}):
-                          </p>
                           {draftSteps.map((st, idx) => (
                             <div
                               key={st.id}
@@ -1790,7 +2010,6 @@
                                   setDraftSteps((prev) => prev.filter((item) => item.id !== st.id))
                                 }
                                 className="text-[#B23A24] font-bold px-1.5"
-                                title="Удалить этап"
                               >
                                 ✕
                               </button>
@@ -1811,18 +2030,17 @@
                           type="submit"
                           className="px-5 py-2.5 rounded-xl bg-[#C85A32] hover:bg-[#B24C27] text-white text-xs sm:text-sm font-bold"
                         >
-                          Сохранить проект
+                          Сохранить
                         </button>
                       </div>
                     </form>
                   )}
 
-                  {/* СПИСОК ПРОЕКТОВ */}
                   {filteredProjects.length === 0 ? (
-                    <div className="bg-white rounded-3xl border border-[#E8E0D4] p-10 text-center space-y-3">
-                      <p className="text-base font-bold">Пока нет проектов в этом разделе</p>
+                    <div className="bg-white rounded-3xl border border-[#E8E0D4] p-10 text-center space-y-2">
+                      <p className="text-base font-bold">Проектов пока нет</p>
                       <p className="text-xs text-[#7A6F61]">
-                        Нажмите «+ Новый проект», чтобы завести задачу и собрать чек-лист этапов.
+                        Нажмите «+ Новый проект», чтобы создать задачу.
                       </p>
                     </div>
                   ) : (
@@ -1857,88 +2075,78 @@
                             </div>
 
                             <div className="space-y-2.5 bg-[#FAF7F2] p-3.5 rounded-2xl border border-[#EFE8DC]">
-                              {steps.length === 0 ? (
-                                <p className="text-xs text-[#7A6F61]">Этапы пока не добавлены.</p>
-                              ) : (
-                                steps.map((st, idx) => {
-                                  const editKey = `${p.id}:${st.id}`;
-                                  const isEditing = editingStepKey === editKey;
+                              {steps.map((st, idx) => {
+                                const editKey = `${p.id}:${st.id}`;
+                                const isEditing = editingStepKey === editKey;
 
-                                  return (
-                                    <div
-                                      key={st.id}
-                                      className="flex items-center justify-between gap-2 bg-white px-3 py-2 rounded-xl border border-[#EFE8DC] text-sm"
-                                    >
-                                      {isEditing ? (
-                                        <input
-                                          type="text"
-                                          autoFocus
-                                          value={editingStepText}
-                                          onChange={(e) => setEditingStepText(e.target.value)}
-                                          onBlur={() => saveEditedStep(p.id, st.id)}
-                                          onKeyDown={(e) => {
-                                            if (e.key === 'Enter') saveEditedStep(p.id, st.id);
-                                            if (e.key === 'Escape') setEditingStepKey(null);
-                                          }}
-                                          className="flex-1 px-2 py-1 rounded-lg border border-[#C85A32] text-xs"
-                                        />
-                                      ) : (
-                                        <button
-                                          type="button"
-                                          onClick={() => toggleProjectStep(p.id, st.id)}
-                                          className="flex-1 text-left flex items-center gap-2 text-xs sm:text-sm"
+                                return (
+                                  <div
+                                    key={st.id}
+                                    className="flex items-center justify-between gap-2 bg-white px-3 py-2 rounded-xl border border-[#EFE8DC] text-sm"
+                                  >
+                                    {isEditing ? (
+                                      <input
+                                        type="text"
+                                        autoFocus
+                                        value={editingStepText}
+                                        onChange={(e) => setEditingStepText(e.target.value)}
+                                        onBlur={() => saveEditedStep(p.id, st.id)}
+                                        onKeyDown={(e) => {
+                                          if (e.key === 'Enter') saveEditedStep(p.id, st.id);
+                                          if (e.key === 'Escape') setEditingStepKey(null);
+                                        }}
+                                        className="flex-1 px-2 py-1 rounded-lg border border-[#C85A32] text-xs"
+                                      />
+                                    ) : (
+                                      <button
+                                        type="button"
+                                        onClick={() => toggleProjectStep(p.id, st.id)}
+                                        className="flex-1 text-left flex items-center gap-2 text-xs sm:text-sm"
+                                      >
+                                        <span>{st.done ? '✅' : '⬜'}</span>
+                                        <span
+                                          className={st.done ? 'line-through text-[#9C9080]' : ''}
                                         >
-                                          <span>{st.done ? '✅' : '⬜'}</span>
-                                          <span
-                                            className={
-                                              st.done ? 'line-through text-[#9C9080]' : ''
-                                            }
-                                          >
-                                            {st.text}
-                                          </span>
-                                        </button>
-                                      )}
+                                          {st.text}
+                                        </span>
+                                      </button>
+                                    )}
 
-                                      <div className="flex items-center gap-1 shrink-0">
-                                        <button
-                                          type="button"
-                                          disabled={idx === 0}
-                                          onClick={() => moveProjectStep(p.id, st.id, 'up')}
-                                          className="px-1.5 py-0.5 rounded bg-[#F5F0E6] disabled:opacity-30 text-xs"
-                                          title="Вверх"
-                                        >
-                                          ↑
-                                        </button>
-                                        <button
-                                          type="button"
-                                          disabled={idx === steps.length - 1}
-                                          onClick={() => moveProjectStep(p.id, st.id, 'down')}
-                                          className="px-1.5 py-0.5 rounded bg-[#F5F0E6] disabled:opacity-30 text-xs"
-                                          title="Вниз"
-                                        >
-                                          ↓
-                                        </button>
-                                        <button
-                                          type="button"
-                                          onClick={() => startEditingStep(p.id, st)}
-                                          className="px-1.5 py-0.5 rounded bg-[#F5F0E6] text-xs"
-                                          title="Переименовать"
-                                        >
-                                          ✎
-                                        </button>
-                                        <button
-                                          type="button"
-                                          onClick={() => deleteProjectStep(p.id, st.id)}
-                                          className="px-1.5 py-0.5 rounded bg-[#FDF0ED] text-[#B23A24] text-xs font-bold"
-                                          title="Удалить этап"
-                                        >
-                                          ✕
-                                        </button>
-                                      </div>
+                                    <div className="flex items-center gap-1 shrink-0">
+                                      <button
+                                        type="button"
+                                        disabled={idx === 0}
+                                        onClick={() => moveProjectStep(p.id, st.id, 'up')}
+                                        className="px-1.5 py-0.5 rounded bg-[#F5F0E6] disabled:opacity-30 text-xs"
+                                      >
+                                        ↑
+                                      </button>
+                                      <button
+                                        type="button"
+                                        disabled={idx === steps.length - 1}
+                                        onClick={() => moveProjectStep(p.id, st.id, 'down')}
+                                        className="px-1.5 py-0.5 rounded bg-[#F5F0E6] disabled:opacity-30 text-xs"
+                                      >
+                                        ↓
+                                      </button>
+                                      <button
+                                        type="button"
+                                        onClick={() => startEditingStep(p.id, st)}
+                                        className="px-1.5 py-0.5 rounded bg-[#F5F0E6] text-xs"
+                                      >
+                                        ✎
+                                      </button>
+                                      <button
+                                        type="button"
+                                        onClick={() => deleteProjectStep(p.id, st.id)}
+                                        className="px-1.5 py-0.5 rounded bg-[#FDF0ED] text-[#B23A24] text-xs font-bold"
+                                      >
+                                        ✕
+                                      </button>
                                     </div>
-                                  );
-                                })
-                              )}
+                                  </div>
+                                );
+                              })}
 
                               <div className="pt-1.5 border-t border-[#E6DDD0]">
                                 <StepPickerInput
@@ -1948,7 +2156,7 @@
                                       : CRAFT_CATEGORIES[0]
                                   }
                                   stepTemplates={stepTemplates}
-                                  placeholder="Добавить новый этап в этот проект..."
+                                  placeholder="Новый этап для проекта"
                                   onSelectStep={(title, fromTpl) =>
                                     addStepToExistingProject(p, title, fromTpl)
                                   }
@@ -1964,44 +2172,98 @@
                 </div>
               )}
 
-              {/* 2. МОИ МАТЕРИАЛЫ */}
+              {/* 2. МОИ МАТЕРИАЛЫ (ДОСКИ, СОРТИРОВКА, ОБЛОЖКИ + ОТКРЫТИЕ ФОТО) */}
               {activeTab === 'materials' && (
                 <div className="space-y-5">
-                  <div className="bg-white p-4 rounded-2xl border border-[#E8E0D4] flex gap-3">
-                    <input
-                      type="text"
-                      value={materialSearch}
-                      onChange={(e) => setMaterialSearch(e.target.value)}
-                      placeholder="Поиск по материалу или месту хранения..."
-                      className="flex-1 px-4 py-2 rounded-xl bg-[#FAF7F2] border border-[#E5DCCD] text-sm"
-                    />
+                  <div className="bg-white p-4 rounded-2xl border border-[#E8E0D4] space-y-3">
+                    <div className="flex flex-col md:flex-row gap-3">
+                      <input
+                        type="text"
+                        value={materialSearch}
+                        onChange={(e) => setMaterialSearch(e.target.value)}
+                        placeholder="Поиск по материалам"
+                        className="flex-1 px-4 py-2 rounded-xl bg-[#FAF7F2] border border-[#E5DCCD] text-sm"
+                      />
+
+                      <select
+                        value={materialSort}
+                        onChange={(e) => setMaterialSort(e.target.value)}
+                        className="px-3.5 py-2 rounded-xl bg-[#FAF7F2] border border-[#E5DCCD] text-xs sm:text-sm font-medium"
+                      >
+                        <option value="newest">Сортировка: по добавлению</option>
+                        <option value="name">Сортировка: по названию (А–Я)</option>
+                        <option value="category">Сортировка: по категории</option>
+                        <option value="location">Сортировка: по хранилищу</option>
+                        <option value="quantity">Сортировка: по количеству</option>
+                      </select>
+                    </div>
+
+                    {/* СОЗДАНИЕ СВОЕЙ «ДОСКИ» ИЗДЕЛИЯ И ФИЛЬТР ПО ДОСКАМ */}
+                    <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#EFE8DC]">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        {['Все', 'Без доски', ...itemBoards].map((bName) => (
+                          <button
+                            key={bName}
+                            type="button"
+                            onClick={() => setSelectedBoardFilter(bName)}
+                            className={`px-3 py-1 rounded-xl text-xs font-semibold ${
+                              selectedBoardFilter === bName
+                                ? 'bg-[#2D2A26] text-white'
+                                : 'bg-[#F5F0E6] text-[#5C5449]'
+                            }`}
+                          >
+                            {bName === 'Все' ? 'Все доски' : bName}
+                          </button>
+                        ))}
+                      </div>
+
+                      <form onSubmit={handleCreateBoard} className="flex gap-2">
+                        <input
+                          type="text"
+                          value={newBoardName}
+                          onChange={(e) => setNewBoardName(e.target.value)}
+                          placeholder="Название новой доски"
+                          className="px-3 py-1.5 rounded-xl bg-[#FAF7F2] border border-[#DCD2C2] text-xs"
+                        />
+                        <button
+                          type="submit"
+                          className="px-3 py-1.5 rounded-xl bg-[#5B7065] text-white text-xs font-bold"
+                        >
+                          + Доска
+                        </button>
+                      </form>
+                    </div>
                   </div>
 
-                  {materials.length === 0 ? (
+                  {sortedAndFilteredMaterials.length === 0 ? (
                     <div className="bg-white rounded-3xl border border-[#E8E0D4] p-10 text-center space-y-2">
-                      <p className="text-base font-bold">Ваш склад пока пуст</p>
+                      <p className="text-base font-bold">Материалов пока нет</p>
                       <p className="text-xs text-[#7A6F61]">
-                        Нажмите «📷 По фото», чтобы добавить первый материал.
+                        Нажмите «📷 По фото», чтобы добавить материал.
                       </p>
                     </div>
                   ) : (
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-                      {materials
-                        .filter(
-                          (m) =>
-                            m.name.toLowerCase().includes(materialSearch.toLowerCase()) ||
-                            (m.location || '').toLowerCase().includes(materialSearch.toLowerCase())
-                        )
-                        .map((mat) => (
-                          <div
-                            key={mat.id}
-                            className="bg-white rounded-3xl border border-[#E8E0D4] overflow-hidden shadow-sm"
-                          >
-                            <img
-                              src={mat.image}
-                              alt={mat.name}
-                              className="w-full h-40 object-cover bg-[#F5F0E6]"
-                            />
+                      {sortedAndFilteredMaterials.map((mat) => (
+                        <div
+                          key={mat.id}
+                          onClick={() => setOpenedMaterialId(mat.id)}
+                          className="bg-white rounded-3xl border border-[#E8E0D4] overflow-hidden shadow-sm hover:shadow-md transition cursor-pointer flex flex-col justify-between"
+                        >
+                          <div>
+                            <div className="relative">
+                              <img
+                                src={mat.coverUrl || createGraphicCoverUrl(mat.category)}
+                                alt={mat.name}
+                                className="w-full h-40 object-cover"
+                              />
+                              {mat.photoUrl && (
+                                <span className="absolute bottom-2 right-2 px-2.5 py-1 rounded-lg bg-[#2D2A26]/85 text-white text-[10px] font-bold">
+                                  Открыть фото
+                                </span>
+                              )}
+                            </div>
+
                             <div className="p-4 space-y-2">
                               <div className="flex justify-between text-xs">
                                 <span className="text-[#7A6F61]">{mat.category}</span>
@@ -2010,20 +2272,449 @@
                                 </span>
                               </div>
                               <h3 className="font-bold text-base">{mat.name}</h3>
-                              <p className="text-xs text-[#6E655A]">📍 {mat.location}</p>
+                              {mat.location && (
+                                <p className="text-xs text-[#6E655A]">Хранилище: {mat.location}</p>
+                              )}
                             </div>
                           </div>
-                        ))}
+
+                          {/* ВЫПАДАЮЩИЙ СПИСОК ДЛЯ ОБЪЕДИНЕНИЯ ПО ДОСКАМ */}
+                          <div
+                            onClick={(e) => e.stopPropagation()}
+                            className="px-4 pb-4 pt-1"
+                          >
+                            <select
+                              value={mat.board || ''}
+                              onChange={(e) => assignMaterialToBoard(mat.id, e.target.value)}
+                              className="w-full px-3 py-2 rounded-xl bg-[#FAF7F2] border border-[#DCD2C2] text-xs font-semibold text-[#2D2A26]"
+                            >
+                              <option value="">Выбрать доску...</option>
+                              {itemBoards.map((b) => (
+                                <option key={b} value={b}>
+                                  Доска: {b}
+                                </option>
+                              ))}
+                            </select>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  {/* МОДАЛЬНОЕ ОКНО КАРТОЧКИ МАТЕРИАЛА (С РЕАЛЬНЫМ ФОТО ЗА ОБЛОЖКОЙ) */}
+                  {openedMaterial && (
+                    <div
+                      onClick={() => setOpenedMaterialId(null)}
+                      className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4"
+                    >
+                      <div
+                        onClick={(e) => e.stopPropagation()}
+                        className="max-w-lg w-full bg-white rounded-3xl border border-[#E8E0D4] shadow-2xl overflow-hidden max-h-[90vh] overflow-y-auto"
+                      >
+                        <div className="p-5 space-y-4">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-[#F5F0E6] text-[#5C5449]">
+                              {openedMaterial.category}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => setOpenedMaterialId(null)}
+                              className="px-2.5 py-1 rounded-xl bg-[#F5F0E6] text-xs font-bold"
+                            >
+                              ✕
+                            </button>
+                          </div>
+
+                          {openedMaterial.photoUrl ? (
+                            <img
+                              src={openedMaterial.photoUrl}
+                              alt={openedMaterial.name}
+                              className="w-full h-60 object-cover rounded-2xl border border-[#E8E0D4]"
+                            />
+                          ) : (
+                            <img
+                              src={
+                                openedMaterial.coverUrl ||
+                                createGraphicCoverUrl(openedMaterial.category)
+                              }
+                              alt={openedMaterial.name}
+                              className="w-full h-48 object-cover rounded-2xl border border-[#E8E0D4]"
+                            />
+                          )}
+
+                          <h3 className="text-xl font-bold">{openedMaterial.name}</h3>
+
+                          <div className="grid grid-cols-2 gap-3 text-xs">
+                            <div>
+                              <label className="block font-semibold text-[#5C5449] mb-1">
+                                Количество
+                              </label>
+                              <input
+                                type="number"
+                                step="0.1"
+                                value={openedMaterial.quantity}
+                                onChange={(e) =>
+                                  updateMaterialDetails(openedMaterial.id, {
+                                    quantity: Number(e.target.value) || 0
+                                  })
+                                }
+                                className="w-full px-3 py-2 rounded-xl bg-[#FAF7F2] border border-[#DCD2C2] text-sm"
+                              />
+                            </div>
+                            <div>
+                              <label className="block font-semibold text-[#5C5449] mb-1">
+                                Единица
+                              </label>
+                              <input
+                                type="text"
+                                value={openedMaterial.unit}
+                                onChange={(e) =>
+                                  updateMaterialDetails(openedMaterial.id, {
+                                    unit: e.target.value
+                                  })
+                                }
+                                className="w-full px-3 py-2 rounded-xl bg-[#FAF7F2] border border-[#DCD2C2] text-sm"
+                              />
+                            </div>
+                          </div>
+
+                          <div>
+                            <label className="block font-semibold text-[#5C5449] mb-1 text-xs">
+                              Хранилище
+                            </label>
+                            <input
+                              type="text"
+                              value={openedMaterial.location || ''}
+                              onChange={(e) =>
+                                updateMaterialDetails(openedMaterial.id, {
+                                  location: e.target.value
+                                })
+                              }
+                              placeholder="Введите название хранилища"
+                              className="w-full px-3 py-2 rounded-xl bg-[#FAF7F2] border border-[#DCD2C2] text-sm"
+                            />
+                          </div>
+
+                          <div>
+                            <label className="block font-semibold text-[#5C5449] mb-1 text-xs">
+                              Доска изделия
+                            </label>
+                            <select
+                              value={openedMaterial.board || ''}
+                              onChange={(e) =>
+                                assignMaterialToBoard(openedMaterial.id, e.target.value)
+                              }
+                              className="w-full px-3 py-2 rounded-xl bg-[#FAF7F2] border border-[#DCD2C2] text-sm"
+                            >
+                              <option value="">Без доски</option>
+                              {itemBoards.map((b) => (
+                                <option key={b} value={b}>
+                                  {b}
+                                </option>
+                              ))}
+                            </select>
+                          </div>
+
+                          <div className="flex items-center justify-between pt-3 border-t border-[#EFE8DC]">
+                            <button
+                              type="button"
+                              onClick={() => deleteMaterialItem(openedMaterial.id)}
+                              className="px-4 py-2 rounded-xl bg-[#FDF0ED] text-[#B23A24] text-xs font-bold"
+                            >
+                              Удалить материал
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setOpenedMaterialId(null)}
+                              className="px-5 py-2 rounded-xl bg-[#2D2A26] text-white text-xs font-bold"
+                            >
+                              Готово
+                            </button>
+                          </div>
+                        </div>
+                      </div>
                     </div>
                   )}
                 </div>
               )}
 
-              {/* 3. ДОБАВИТЬ ПО ФОТО */}
+              {/* 3. ИДЕИ ИЗ ЗАПАСОВ */}
+              {activeTab === 'ideas' && (
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                  <div className="bg-white rounded-3xl border border-[#E8E0D4] p-5 space-y-4">
+                    <h2 className="text-lg font-bold">Материалы со склада</h2>
+                    {materials.length === 0 ? (
+                      <p className="text-xs text-[#7A6F61]">Склад пока пуст.</p>
+                    ) : (
+                      <div className="space-y-2">
+                        {materials.map((m) => {
+                          const checked = selectedStashIds.includes(m.id);
+                          return (
+                            <label
+                              key={m.id}
+                              className="flex items-center gap-3 p-2.5 rounded-xl bg-[#FAF7F2] border border-[#EFE8DC] cursor-pointer text-xs"
+                            >
+                              <input
+                                type="checkbox"
+                                checked={checked}
+                                onChange={() =>
+                                  setSelectedStashIds((prev) =>
+                                    checked ? prev.filter((id) => id !== m.id) : [...prev, m.id]
+                                  )
+                                }
+                              />
+                              <span className="font-bold">{m.name}</span>
+                              <span className="text-[#7A6F61] ml-auto">
+                                {m.quantity} {m.unit}
+                              </span>
+                            </label>
+                          );
+                        })}
+                      </div>
+                    )}
+                    <button
+                      type="button"
+                      onClick={handleGenerateIdeasFromStash}
+                      className="w-full py-3 rounded-xl bg-[#C85A32] hover:bg-[#B24C27] text-white text-sm font-bold"
+                    >
+                      Подобрать идеи
+                    </button>
+                  </div>
+
+                  <div className="space-y-4">
+                    {generatedIdeas.map((idea) => (
+                      <div
+                        key={idea.id}
+                        className="bg-white rounded-3xl border border-[#E8E0D4] p-5 space-y-3"
+                      >
+                        <h3 className="text-base font-bold">{idea.title}</h3>
+                        <p className="text-xs text-[#6E655A]">{idea.summary}</p>
+                        <ul className="text-xs space-y-1 bg-[#FAF7F2] p-3 rounded-xl">
+                          {idea.steps.map((s, idx) => (
+                            <li key={idx}>
+                              {idx + 1}. {s}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* 4. МОИ МК */}
+              {activeTab === 'masterclasses' && (
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                  <form
+                    onSubmit={handleAddUserMasterclass}
+                    className="bg-white rounded-3xl border border-[#E8E0D4] p-5 space-y-3 h-fit"
+                  >
+                    <h2 className="text-lg font-bold">Добавить мастер-класс</h2>
+                    <input
+                      type="text"
+                      required
+                      placeholder="Название МК"
+                      value={mcTitle}
+                      onChange={(e) => setMcTitle(e.target.value)}
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF7F2] border border-[#DCD2C2] text-sm"
+                    />
+                    <input
+                      type="text"
+                      placeholder="Имя мастера или студия"
+                      value={mcAuthor}
+                      onChange={(e) => setMcAuthor(e.target.value)}
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF7F2] border border-[#DCD2C2] text-sm"
+                    />
+                    <input
+                      type="url"
+                      placeholder="Ссылка на страницу или урок"
+                      value={mcUrl}
+                      onChange={(e) => setMcUrl(e.target.value)}
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF7F2] border border-[#DCD2C2] text-sm"
+                    />
+                    <input
+                      type="file"
+                      onChange={(e) => setMcFileName(e.target.files?.[0]?.name || '')}
+                      className="w-full text-xs text-[#5C5449]"
+                    />
+                    <textarea
+                      rows={2}
+                      placeholder="Заметки"
+                      value={mcNotes}
+                      onChange={(e) => setMcNotes(e.target.value)}
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF7F2] border border-[#DCD2C2] text-sm"
+                    />
+                    <button
+                      type="submit"
+                      className="w-full py-2.5 rounded-xl bg-[#C85A32] text-white text-sm font-bold"
+                    >
+                      Сохранить МК
+                    </button>
+                  </form>
+
+                  <div className="space-y-4">
+                    {masterclasses.length === 0 ? (
+                      <div className="bg-white rounded-3xl border border-[#E8E0D4] p-8 text-center text-xs text-[#7A6F61]">
+                        Сохранённых мастер-классов пока нет.
+                      </div>
+                    ) : (
+                      masterclasses.map((mc) => (
+                        <div
+                          key={mc.id}
+                          className="bg-white rounded-3xl border border-[#E8E0D4] p-5 space-y-2"
+                        >
+                          {mc.author && (
+                            <p className="text-xs font-bold text-[#C85A32]">{mc.author}</p>
+                          )}
+                          <h3 className="text-base font-bold">{mc.title}</h3>
+                          {mc.fileName && (
+                            <p className="text-xs text-[#5B7065] font-medium">
+                              Файл: {mc.fileName}
+                            </p>
+                          )}
+                          {mc.notes && <p className="text-xs text-[#6E655A]">{mc.notes}</p>}
+                          {mc.url && (
+                            <a
+                              href={mc.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-block pt-1 text-xs font-bold text-[#2D2A26] underline"
+                            >
+                              Открыть ссылку ↗
+                            </a>
+                          )}
+                        </div>
+                      ))
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {/* 5. ВИТРИНА МК */}
+              {activeTab === 'showcase' && (
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                  {SHOWCASE_MARKETPLACE.map((item) => (
+                    <div
+                      key={item.id}
+                      className="bg-white rounded-3xl border border-[#E8E0D4] overflow-hidden shadow-sm flex flex-col justify-between"
+                    >
+                      <div>
+                        <img
+                          src={item.cover}
+                          alt={item.title}
+                          className="w-full h-40 object-cover"
+                        />
+                        <div className="p-5 space-y-2">
+                          <span className="text-xs font-bold text-[#5B7065]">{item.studio}</span>
+                          <h3 className="text-base font-bold">{item.title}</h3>
+                          <p className="text-xs text-[#6E655A]">{item.description}</p>
+                        </div>
+                      </div>
+                      <div className="p-5 pt-0 flex flex-col gap-2">
+                        <a
+                          href={item.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="w-full py-2 rounded-xl bg-[#F5F0E6] text-center text-xs font-bold"
+                        >
+                          Перейти ↗
+                        </a>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setMasterclasses((prev) => [
+                              {
+                                id: 'mc_' + Date.now(),
+                                title: item.title,
+                                author: item.studio,
+                                url: item.url,
+                                notes: item.description,
+                                fileName: ''
+                              },
+                              ...prev
+                            ]);
+                            showToast('Добавлено в «Мои МК»');
+                            setActiveTab('masterclasses');
+                          }}
+                          className="w-full py-2 rounded-xl bg-[#2D2A26] text-white text-xs font-bold"
+                        >
+                          Сохранить в «Мои МК»
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {/* 6. ДЕЙСТВУЮЩИЙ ТРЕКЕР «БЕЗ ПОКУПОК» */}
+              {activeTab === 'nobuy' && (
+                <div className="max-w-3xl mx-auto bg-white rounded-3xl border border-[#E8E0D4] p-6 sm:p-8 shadow-sm space-y-6">
+                  <div className="flex flex-wrap items-center justify-between gap-4">
+                    <div>
+                      <h2 className="text-xl font-bold">Трекер дней без покупок</h2>
+                      <p className="text-xs text-[#7A6F61]">
+                        Отмечайте галочками дни, в которые обошлись без покупки новых материалов
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <label className="text-xs font-semibold text-[#5C5449]">Цель (дней):</label>
+                      <input
+                        type="number"
+                        min={1}
+                        max={90}
+                        value={noBuyTracker.goalDays}
+                        onChange={(e) =>
+                          setNoBuyTracker((prev) => ({
+                            ...prev,
+                            goalDays: Math.min(90, Math.max(1, Number(e.target.value) || 30))
+                          }))
+                        }
+                        className="w-20 px-2.5 py-1.5 rounded-xl bg-[#FAF7F2] border border-[#DCD2C2] text-sm font-bold"
+                      />
+                    </div>
+                  </div>
+
+                  {/* МОТИВАЦИОННАЯ ФРАЗА */}
+                  <div className="bg-[#EEF4F0] border border-[#5B7065]/30 rounded-2xl p-4 space-y-1">
+                    <p className="text-sm font-bold text-[#3E5247]">
+                      {getEncouragementPhrase(noBuyCount)}
+                    </p>
+                    <p className="text-xs text-[#5B7065]">
+                      Отмечено дней: {noBuyCount} из {noBuyTracker.goalDays}
+                    </p>
+                  </div>
+
+                  {/* СЕТКА ДНЕЙ С ГАЛОЧКАМИ */}
+                  <div className="grid grid-cols-5 sm:grid-cols-10 gap-2">
+                    {Array.from({ length: noBuyTracker.goalDays }, (_, i) => i + 1).map(
+                      (dayNum) => {
+                        const checked = noBuyTracker.checkedDays.includes(dayNum);
+                        return (
+                          <button
+                            key={dayNum}
+                            type="button"
+                            onClick={() => toggleNoBuyDay(dayNum)}
+                            className={`py-2.5 px-1 rounded-2xl border text-xs font-bold flex flex-col items-center gap-0.5 transition ${
+                              checked
+                                ? 'bg-[#5B7065] text-white border-[#5B7065]'
+                                : 'bg-[#FAF7F2] text-[#2D2A26] border-[#E5DCCD] hover:bg-[#F5F0E6]'
+                            }`}
+                          >
+                            <span>{checked ? '✓' : '○'}</span>
+                            <span>{dayNum}</span>
+                          </button>
+                        );
+                      }
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {/* 7. ДОБАВИТЬ ПО ФОТО */}
               {activeTab === 'scanner' && (
                 <div className="max-w-4xl mx-auto bg-white rounded-3xl border border-[#E8E0D4] p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div className="space-y-4">
-                    <h2 className="text-lg font-bold">Сканер материалов по фото</h2>
+                    <h2 className="text-lg font-bold">Добавление материала по фото</h2>
                     <div
                       onClick={() => fileInputRef.current?.click()}
                       className="border-2 border-dashed border-[#D5CBB8] hover:border-[#C85A32] bg-[#FAF7F2] rounded-2xl p-6 text-center cursor-pointer"
@@ -2035,25 +2726,20 @@
                         onChange={handleFileUpload}
                         className="hidden"
                       />
-                      <p className="text-sm font-bold">📷 Сделать фото или выбрать файл</p>
-                      <p className="text-xs text-[#7A6F61] mt-1">
-                        Распознается через вашу функцию Gemini в Supabase
-                      </p>
+                      <p className="text-sm font-bold">📷 Выбрать или сфотографировать</p>
                     </div>
                   </div>
 
                   <div className="bg-[#FAF7F2] rounded-2xl border border-[#E8E0D4] p-5">
                     {isScanning && (
-                      <p className="text-sm font-bold text-center py-12">
-                        ⏳ Анализируем фотографию...
-                      </p>
+                      <p className="text-sm font-bold text-center py-12">⏳ Распознавание...</p>
                     )}
                     {scannedForm && !isScanning && (
                       <form onSubmit={handleSaveMaterial} className="space-y-3">
                         {scanPreview && (
                           <img
                             src={scanPreview}
-                            alt="Превью"
+                            alt=""
                             className="w-20 h-20 rounded-xl object-cover"
                           />
                         )}
@@ -2067,6 +2753,21 @@
                           }
                           className="w-full px-3 py-2 rounded-xl bg-white border border-[#DCD2C2] text-sm font-medium"
                         />
+
+                        <select
+                          value={scannedForm.category}
+                          onChange={(e) =>
+                            setScannedForm({ ...scannedForm, category: e.target.value })
+                          }
+                          className="w-full px-3 py-2 rounded-xl bg-white border border-[#DCD2C2] text-sm"
+                        >
+                          <option value="Текстиль и пряжа">Текстиль и пряжа</option>
+                          <option value="Краски и отделка">Краски и отделка</option>
+                          <option value="Фурнитура">Фурнитура</option>
+                          <option value="Бумага и декор">Бумага и декор</option>
+                          <option value="Инструменты">Инструменты</option>
+                        </select>
+
                         <div className="grid grid-cols-2 gap-2">
                           <input
                             type="number"
@@ -2079,6 +2780,7 @@
                           />
                           <input
                             type="text"
+                            placeholder="Единица"
                             value={scannedForm.unit}
                             onChange={(e) =>
                               setScannedForm({ ...scannedForm, unit: e.target.value })
@@ -2086,15 +2788,42 @@
                             className="px-3 py-2 rounded-xl bg-white border border-[#DCD2C2] text-sm"
                           />
                         </div>
-                        <input
-                          type="text"
-                          placeholder="Где лежит (полка / коробка)"
-                          value={scannedForm.location}
-                          onChange={(e) =>
-                            setScannedForm({ ...scannedForm, location: e.target.value })
-                          }
-                          className="w-full px-3 py-2 rounded-xl bg-white border border-[#DCD2C2] text-sm"
-                        />
+
+                        <div>
+                          <input
+                            type="text"
+                            list="storage-places-datalist"
+                            placeholder="Хранилище"
+                            value={scannedForm.location}
+                            onChange={(e) =>
+                              setScannedForm({ ...scannedForm, location: e.target.value })
+                            }
+                            className="w-full px-3 py-2 rounded-xl bg-white border border-[#DCD2C2] text-sm"
+                          />
+                          <datalist id="storage-places-datalist">
+                            {storagePlaces.map((sp) => (
+                              <option key={sp} value={sp} />
+                            ))}
+                          </datalist>
+                        </div>
+
+                        <div>
+                          <select
+                            value={scannedForm.board || ''}
+                            onChange={(e) =>
+                              setScannedForm({ ...scannedForm, board: e.target.value })
+                            }
+                            className="w-full px-3 py-2 rounded-xl bg-white border border-[#DCD2C2] text-sm"
+                          >
+                            <option value="">Доска изделия (не выбрана)</option>
+                            {itemBoards.map((b) => (
+                              <option key={b} value={b}>
+                                {b}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+
                         <button
                           type="submit"
                           className="w-full py-2.5 rounded-xl bg-[#5B7065] text-white text-sm font-bold"
@@ -2107,7 +2836,7 @@
                 </div>
               )}
 
-              {/* 4. СПИСОК ПОКУПОК */}
+              {/* 8. СПИСОК ПОКУПОК */}
               {activeTab === 'shopping' && (
                 <div className="max-w-3xl mx-auto space-y-4">
                   <form
@@ -2118,30 +2847,27 @@
                         {
                           id: 'sh_' + Date.now(),
                           name: newShopName.trim(),
-                          projectTitle: 'Текущий проект',
-                          reason: newShopReason.trim() || 'Покупка под задачу',
-                          quantity: 1,
-                          unit: 'шт.',
+                          reason: newShopReason.trim(),
                           bought: false
                         },
                         ...prev
                       ]);
                       setNewShopName('');
                       setNewShopReason('');
-                      showToast('Добавлено в список покупок');
+                      showToast('Добавлено в покупки');
                     }}
                     className="bg-white p-4 rounded-2xl border border-[#E8E0D4] flex flex-col sm:flex-row gap-2"
                   >
                     <input
                       type="text"
-                      placeholder="Что докупить точечно..."
+                      placeholder="Название"
                       value={newShopName}
                       onChange={(e) => setNewShopName(e.target.value)}
                       className="flex-1 px-3 py-2 rounded-xl bg-[#FAF7F2] border border-[#DCD2C2] text-sm"
                     />
                     <input
                       type="text"
-                      placeholder="Для какого проекта?"
+                      placeholder="Примечание"
                       value={newShopReason}
                       onChange={(e) => setNewShopReason(e.target.value)}
                       className="flex-1 px-3 py-2 rounded-xl bg-[#FAF7F2] border border-[#DCD2C2] text-sm"
@@ -2154,36 +2880,32 @@
                     </button>
                   </form>
 
-                  {shoppingList.length === 0 ? (
-                    <div className="bg-white rounded-3xl border border-[#E8E0D4] p-8 text-center text-xs text-[#7A6F61]">
-                      Список покупок пока пуст.
-                    </div>
-                  ) : (
-                    shoppingList.map((item) => (
-                      <div
-                        key={item.id}
-                        onClick={() =>
-                          setShoppingList((prev) =>
-                            prev.map((i) =>
-                              i.id === item.id ? { ...i, bought: !i.bought } : i
-                            )
+                  {shoppingList.map((item) => (
+                    <div
+                      key={item.id}
+                      onClick={() =>
+                        setShoppingList((prev) =>
+                          prev.map((i) =>
+                            i.id === item.id ? { ...i, bought: !i.bought } : i
                           )
-                        }
-                        className="bg-white p-4 rounded-2xl border border-[#E8E0D4] flex items-center justify-between cursor-pointer"
-                      >
-                        <div>
-                          <p
-                            className={`font-bold text-sm ${
-                              item.bought ? 'line-through text-[#8A7F70]' : ''
-                            }`}
-                          >
-                            {item.bought ? '✅' : '⬜'} {item.name}
-                          </p>
+                        )
+                      }
+                      className="bg-white p-4 rounded-2xl border border-[#E8E0D4] flex items-center justify-between cursor-pointer"
+                    >
+                      <div>
+                        <p
+                          className={`font-bold text-sm ${
+                            item.bought ? 'line-through text-[#8A7F70]' : ''
+                          }`}
+                        >
+                          {item.bought ? '✅' : '⬜'} {item.name}
+                        </p>
+                        {item.reason && (
                           <p className="text-xs text-[#7A6F61]">{item.reason}</p>
-                        </div>
+                        )}
                       </div>
-                    ))
-                  )}
+                    </div>
+                  ))}
                 </div>
               )}
             </main>
