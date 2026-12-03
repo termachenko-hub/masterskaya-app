@@ -169,7 +169,7 @@
       const createPersonalizedMaterialCover = ({ name = '', category = '', color = '', seed = '' }) => {
         const text = `${name} ${category}`.toLowerCase();
         const accent = resolveAccentFromColorText(color, '#C85A32');
-        const variant = (name.length + (seed || '').length) % 2;
+        const variant = (name.length + String(seed || '').length) % 2;
 
         if (text.includes('ткань') || text.includes('лен') || text.includes('лён') || text.includes('хлоп') || text.includes('фетр') || text.includes('бархат')) {
           return `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240"><rect width="400" height="240" fill="#F5EFE6"/><rect x="88" y="64" width="224" height="34" rx="14" fill="${accent}" opacity="0.92"/><rect x="88" y="102" width="224" height="34" rx="14" fill="#E4D7C5"/><rect x="88" y="140" width="224" height="34" rx="14" fill="${accent}" opacity="0.65"/><path d="M110 64 V174 M290 64 V174" stroke="#FFFFFF" stroke-width="2" stroke-dasharray="5 5" opacity="0.7"/></svg>`)}`;
@@ -824,10 +824,8 @@
 
         const [activeTab, setActiveTab] = useState('projects');
         const [returnTabAfterSave, setReturnTabAfterSave] = useState('projects');
-
         const [autoFillEnabled, setAutoFillEnabled] = useState(true);
 
-        // Защита от повторного сохранения при быстром нажатии на кнопку
         const [isSavingAction, setIsSavingAction] = useState(false);
         const saveLockRef = useRef(false);
 
@@ -965,12 +963,27 @@
             setAuthLoading(false);
           });
 
+          const handleVisibilitySync = () => {
+            if (document.visibilityState === 'visible') {
+              supabase.auth.getSession().then(({ data: { session: freshSession } }) => {
+                if (freshSession?.user) {
+                  fetchCloudData(freshSession.user);
+                }
+              });
+            }
+          };
+          document.addEventListener('visibilitychange', handleVisibilitySync);
+
           return () => {
             mounted = false;
             subscription.unsubscribe();
+            document.removeEventListener('visibilitychange', handleVisibilitySync);
           };
         }, []);
 
+        // ====================================================================
+        // ПОЛНАЯ ЗАГРУЗКА И СИНХРОНИЗАЦИЯ ВСЕХ ТАБЛИЦ ИЗ SUPABASE
+        // ====================================================================
         const fetchCloudData = async (user) => {
           if (!supabase || !user || isSyncing) return;
           setIsSyncing(true);
@@ -978,24 +991,37 @@
           const defaultAvatar = getDefaultFluffyForUser(user.email || userId);
 
           try {
-            const [{ data: prof }, { data: mats }, { data: projs }, { data: tpls }] =
-              await Promise.all([
-                supabase.from('user_profiles').select('*').eq('id', userId).maybeSingle(),
-                supabase
-                  .from('materials')
-                  .select('*')
-                  .eq('user_id', userId)
-                  .order('created_at', { ascending: false }),
-                supabase
-                  .from('projects')
-                  .select('*')
-                  .eq('user_id', userId)
-                  .order('created_at', { ascending: false }),
-                supabase
-                  .from('step_templates')
-                  .select('*')
-                  .order('usage_count', { ascending: false })
-              ]);
+            const [
+              { data: prof },
+              { data: mats },
+              { data: projs },
+              { data: tpls },
+              { data: mcs },
+              { data: shops }
+            ] = await Promise.all([
+              supabase.from('user_profiles').select('*').eq('id', userId).maybeSingle(),
+              supabase
+                .from('materials')
+                .select('*')
+                .eq('user_id', userId)
+                .order('created_at', { ascending: false }),
+              supabase
+                .from('projects')
+                .select('*')
+                .eq('user_id', userId)
+                .order('created_at', { ascending: false }),
+              supabase.from('step_templates').select('*').order('usage_count', { ascending: false }),
+              supabase
+                .from('user_masterclasses')
+                .select('*')
+                .eq('user_id', userId)
+                .order('created_at', { ascending: false }),
+              supabase
+                .from('shopping_items')
+                .select('*')
+                .eq('user_id', userId)
+                .order('created_at', { ascending: false })
+            ]);
 
             if (prof) {
               setUserProfile(prof);
@@ -1010,6 +1036,21 @@
               if (prof.favorite_category) {
                 setNewProjCategory(prof.favorite_category);
               }
+              if (Array.isArray(prof.item_boards)) {
+                setItemBoards(prof.item_boards);
+              }
+              if (Array.isArray(prof.storage_places)) {
+                setStoragePlaces(prof.storage_places);
+              }
+              if (prof.no_buy_tracker && typeof prof.no_buy_tracker === 'object') {
+                setNoBuyTracker({
+                  enabled: prof.no_buy_tracker.enabled ?? true,
+                  goalDays: Number(prof.no_buy_tracker.goalDays) || 30,
+                  checkedDays: Array.isArray(prof.no_buy_tracker.checkedDays)
+                    ? prof.no_buy_tracker.checkedDays
+                    : []
+                });
+              }
             } else {
               const initialProf = {
                 id: userId,
@@ -1017,6 +1058,9 @@
                 bio: '',
                 favorite_category: CRAFT_CATEGORIES[0],
                 avatar_url: defaultAvatar,
+                item_boards: [],
+                storage_places: [],
+                no_buy_tracker: { enabled: true, goalDays: 30, checkedDays: [] },
                 ai_requests_used: 0,
                 ai_requests_limit: 15
               };
@@ -1049,17 +1093,6 @@
                 tags: m.tags || []
               }));
               setMaterials(mappedMats);
-
-              const foundStorages = [
-                ...new Set(mappedMats.map((x) => x.location).filter(Boolean))
-              ];
-              if (foundStorages.length > 0) {
-                setStoragePlaces((prev) => [...new Set([...prev, ...foundStorages])]);
-              }
-              const foundBoards = [...new Set(mappedMats.map((x) => x.board).filter(Boolean))];
-              if (foundBoards.length > 0) {
-                setItemBoards((prev) => [...new Set([...prev, ...foundBoards])]);
-              }
             }
 
             if (Array.isArray(projs)) {
@@ -1089,6 +1122,37 @@
               );
             }
 
+            if (Array.isArray(mcs)) {
+              setMasterclasses(
+                mcs.map((mc) => ({
+                  id: mc.id,
+                  title: mc.title,
+                  author: mc.author || '',
+                  url: mc.url || '',
+                  notes: mc.notes || '',
+                  fileName: mc.file_name || '',
+                  coverUrl:
+                    mc.cover_url ||
+                    buildMasterclassPreview({
+                      title: mc.title,
+                      author: mc.author || '',
+                      url: mc.url || ''
+                    })
+                }))
+              );
+            }
+
+            if (Array.isArray(shops)) {
+              setShoppingList(
+                shops.map((s) => ({
+                  id: s.id,
+                  name: s.name,
+                  reason: s.reason || '',
+                  bought: Boolean(s.bought)
+                }))
+              );
+            }
+
             if (Array.isArray(tpls) && tpls.length > 0) {
               setStepTemplates(tpls);
             }
@@ -1096,6 +1160,23 @@
             console.error(e);
           } finally {
             setIsSyncing(false);
+          }
+        };
+
+        const syncProfileMetaToCloud = async (patch) => {
+          if (!supabase || !session?.user) return;
+          try {
+            await supabase
+              .from('user_profiles')
+              .upsert([
+                {
+                  id: session.user.id,
+                  ...patch,
+                  updated_at: new Date().toISOString()
+                }
+              ]);
+          } catch (e) {
+            console.error(e);
           }
         };
 
@@ -1121,9 +1202,12 @@
         const registerStoragePlace = (placeName) => {
           const clean = (placeName || '').trim();
           if (!clean) return;
-          setStoragePlaces((prev) =>
-            prev.some((s) => s.toLowerCase() === clean.toLowerCase()) ? prev : [...prev, clean]
-          );
+          setStoragePlaces((prev) => {
+            if (prev.some((s) => s.toLowerCase() === clean.toLowerCase())) return prev;
+            const next = [...prev, clean];
+            syncProfileMetaToCloud({ storage_places: next });
+            return next;
+          });
         };
 
         // ====================================================================
@@ -1339,7 +1423,7 @@
                 category: newProjCategory
               });
 
-            const newProject = {
+            let newProject = {
               id: 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
               title: newProjTitle.trim(),
               type: newProjCategory,
@@ -1384,6 +1468,20 @@
             showToast('Проект сохранён');
             setActiveTab('projects');
           });
+        };
+
+        const deleteProjectItem = async (projectId) => {
+          setProjects((prev) => prev.filter((p) => p.id !== projectId));
+          if (supabase && session?.user) {
+            try {
+              await supabase
+                .from('projects')
+                .delete()
+                .eq('id', projectId)
+                .eq('user_id', session.user.id);
+            } catch {}
+          }
+          showToast('Проект удалён');
         };
 
         const updateProjectSteps = (projectId, updaterFn) => {
@@ -1464,7 +1562,7 @@
         };
 
         // ====================================================================
-        // МАТЕРИАЛЫ: СОРТИРОВКА, ДОСКИ ИЗДЕЛИЙ, ХРАНИЛИЩА И ОТКРЫТИЕ ФОТО
+        // МАТЕРИАЛЫ: СОРТИРОВКА, ДОСКИ ИЗДЕЛИЙ, ХРАНИЛИЩА И ОБЛАКО
         // ====================================================================
         const [materialSearch, setMaterialSearch] = useState('');
         const [materialSort, setMaterialSort] = useState('newest');
@@ -1479,19 +1577,36 @@
           e.preventDefault();
           const clean = newBoardName.trim();
           if (!clean) return;
-          if (!itemBoards.some((b) => b.toLowerCase() === clean.toLowerCase())) {
-            setItemBoards((prev) => [...prev, clean]);
-          }
+          setItemBoards((prev) => {
+            if (prev.some((b) => b.toLowerCase() === clean.toLowerCase())) return prev;
+            const next = [...prev, clean];
+            syncProfileMetaToCloud({ item_boards: next });
+            return next;
+          });
           setNewBoardName('');
           showToast(`Доска «${clean}» создана`);
         };
 
-        const assignMaterialToBoard = (materialId, boardName) => {
+        const assignMaterialToBoard = async (materialId, boardName) => {
           setMaterials((prev) =>
             prev.map((m) => (m.id === materialId ? { ...m, board: boardName } : m))
           );
-          if (boardName && !itemBoards.includes(boardName)) {
-            setItemBoards((prev) => [...prev, boardName]);
+          if (boardName) {
+            setItemBoards((prev) => {
+              if (prev.includes(boardName)) return prev;
+              const next = [...prev, boardName];
+              syncProfileMetaToCloud({ item_boards: next });
+              return next;
+            });
+          }
+          if (supabase && session?.user) {
+            try {
+              await supabase
+                .from('materials')
+                .update({ board: boardName || '' })
+                .eq('id', materialId)
+                .eq('user_id', session.user.id);
+            } catch {}
           }
         };
 
@@ -1523,6 +1638,7 @@
                   quantity: Number(nextItem.quantity) || 0,
                   unit: nextItem.unit,
                   location: nextItem.location,
+                  board: nextItem.board || '',
                   color: nextItem.color,
                   image_url: nextItem.photoUrl
                 })
@@ -1571,7 +1687,7 @@
         };
 
         // ====================================================================
-        // СКАНЕР ПО ФОТО (ОДНО СОХРАНЕНИЕ = ОДНА ЗАПИСЬ + ВОЗВРАТ В МАТЕРИАЛЫ)
+        // СКАНЕР ПО ФОТО
         // ====================================================================
         const [scanPreview, setScanPreview] = useState(null);
         const [scannedBlob, setScannedBlob] = useState(null);
@@ -1678,18 +1794,16 @@
             if (cleanLocation) registerStoragePlace(cleanLocation);
 
             const cleanBoard = (scannedForm.board || '').trim();
-            if (cleanBoard && !itemBoards.includes(cleanBoard)) {
-              setItemBoards((prev) => [...prev, cleanBoard]);
+            if (cleanBoard) {
+              setItemBoards((prev) => {
+                if (prev.includes(cleanBoard)) return prev;
+                const next = [...prev, cleanBoard];
+                syncProfileMetaToCloud({ item_boards: next });
+                return next;
+              });
             }
 
-            const newId = 'm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5);
-            const personalizedCover = createPersonalizedMaterialCover({
-              name: scannedForm.name.trim(),
-              category: scannedForm.category,
-              color: scannedForm.color || '',
-              seed: newId
-            });
-
+            let newId = 'm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5);
             if (supabase && session?.user) {
               const { data } = await supabase
                 .from('materials')
@@ -1701,6 +1815,7 @@
                     quantity: Number(scannedForm.quantity) || 1,
                     unit: scannedForm.unit || 'шт.',
                     location: cleanLocation,
+                    board: cleanBoard,
                     color: scannedForm.color || '',
                     image_url: finalPhotoUrl,
                     tags: scannedForm.tags || []
@@ -1710,6 +1825,13 @@
                 .single();
               if (data) newId = data.id;
             }
+
+            const personalizedCover = createPersonalizedMaterialCover({
+              name: scannedForm.name.trim(),
+              category: scannedForm.category,
+              color: scannedForm.color || '',
+              seed: newId
+            });
 
             setMaterials((prev) => [
               {
@@ -1782,7 +1904,7 @@
         };
 
         // ====================================================================
-        // МОИ МК И ВИТРИНА МК (ОДНО СОХРАНЕНИЕ = ОДНА ЗАПИСЬ)
+        // МОИ МК И ВИТРИНА МК (СИНХРОНИЗАЦИЯ С SUPABASE)
         // ====================================================================
         const [mcTitle, setMcTitle] = useState('');
         const [mcAuthor, setMcAuthor] = useState('');
@@ -1810,10 +1932,37 @@
           } catch {}
         };
 
+        const saveMasterclassRecord = async (mcPayload) => {
+          let newId = 'mc_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5);
+          if (supabase && session?.user) {
+            try {
+              const { data } = await supabase
+                .from('user_masterclasses')
+                .insert([
+                  {
+                    user_id: session.user.id,
+                    title: mcPayload.title,
+                    author: mcPayload.author,
+                    url: mcPayload.url,
+                    notes: mcPayload.notes,
+                    file_name: mcPayload.fileName,
+                    cover_url: mcPayload.coverUrl
+                  }
+                ])
+                .select()
+                .single();
+              if (data) newId = data.id;
+            } catch (e) {
+              console.error(e);
+            }
+          }
+          setMasterclasses((prev) => [{ id: newId, ...mcPayload }, ...prev]);
+        };
+
         const handleAddUserMasterclass = (e) => {
           e.preventDefault();
           if (!mcTitle.trim()) return;
-          runOnce(() => {
+          runOnce(async () => {
             const cover =
               mcCustomCover ||
               buildMasterclassPreview({
@@ -1822,18 +1971,15 @@
                 url: mcUrl.trim()
               });
 
-            setMasterclasses((prev) => [
-              {
-                id: 'mc_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
-                title: mcTitle.trim(),
-                author: mcAuthor.trim(),
-                url: mcUrl.trim(),
-                notes: mcNotes.trim(),
-                fileName: mcFileName,
-                coverUrl: cover
-              },
-              ...prev
-            ]);
+            await saveMasterclassRecord({
+              title: mcTitle.trim(),
+              author: mcAuthor.trim(),
+              url: mcUrl.trim(),
+              notes: mcNotes.trim(),
+              fileName: mcFileName,
+              coverUrl: cover
+            });
+
             setMcTitle('');
             setMcAuthor('');
             setMcUrl('');
@@ -1845,8 +1991,22 @@
           });
         };
 
+        const deleteMasterclassItem = async (mcId) => {
+          setMasterclasses((prev) => prev.filter((item) => item.id !== mcId));
+          if (supabase && session?.user) {
+            try {
+              await supabase
+                .from('user_masterclasses')
+                .delete()
+                .eq('id', mcId)
+                .eq('user_id', session.user.id);
+            } catch {}
+          }
+          showToast('Мастер-класс удалён');
+        };
+
         // ====================================================================
-        // СПИСОК ПОКУПОК
+        // СПИСОК ПОКУПОК (СИНХРОНИЗАЦИЯ С SUPABASE)
         // ====================================================================
         const [newShopName, setNewShopName] = useState('');
         const [newShopReason, setNewShopReason] = useState('');
@@ -1854,14 +2014,31 @@
         const handleAddShopItem = (e) => {
           e.preventDefault();
           if (!newShopName.trim()) return;
-          runOnce(() => {
+          runOnce(async () => {
+            const nameClean = newShopName.trim();
+            const reasonClean = newShopReason.trim();
+            let newId = 'sh_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5);
+
+            if (supabase && session?.user) {
+              try {
+                const { data } = await supabase
+                  .from('shopping_items')
+                  .insert([
+                    {
+                      user_id: session.user.id,
+                      name: nameClean,
+                      reason: reasonClean,
+                      bought: false
+                    }
+                  ])
+                  .select()
+                  .single();
+                if (data) newId = data.id;
+              } catch {}
+            }
+
             setShoppingList((prev) => [
-              {
-                id: 'sh_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
-                name: newShopName.trim(),
-                reason: newShopReason.trim(),
-                bought: false
-              },
+              { id: newId, name: nameClean, reason: reasonClean, bought: false },
               ...prev
             ]);
             setNewShopName('');
@@ -1871,8 +2048,38 @@
           });
         };
 
+        const toggleShopItem = async (item) => {
+          const nextBought = !item.bought;
+          setShoppingList((prev) =>
+            prev.map((i) => (i.id === item.id ? { ...i, bought: nextBought } : i))
+          );
+          if (supabase && session?.user) {
+            try {
+              await supabase
+                .from('shopping_items')
+                .update({ bought: nextBought })
+                .eq('id', item.id)
+                .eq('user_id', session.user.id);
+            } catch {}
+          }
+        };
+
+        const deleteShopItem = async (itemId, e) => {
+          e.stopPropagation();
+          setShoppingList((prev) => prev.filter((i) => i.id !== itemId));
+          if (supabase && session?.user) {
+            try {
+              await supabase
+                .from('shopping_items')
+                .delete()
+                .eq('id', itemId)
+                .eq('user_id', session.user.id);
+            } catch {}
+          }
+        };
+
         // ====================================================================
-        // ТРЕКЕР БЕЗ ПОКУПОК
+        // ТРЕКЕР БЕЗ ПОКУПОК (СИНХРОНИЗАЦИЯ С SUPABASE)
         // ====================================================================
         const toggleNoBuyDay = (dayNum) => {
           setNoBuyTracker((prev) => {
@@ -1884,7 +2091,18 @@
             if (!exists) {
               showToast(getEncouragementPhrase(nextDays.length));
             }
-            return { ...prev, checkedDays: nextDays };
+            const nextTracker = { ...prev, checkedDays: nextDays };
+            syncProfileMetaToCloud({ no_buy_tracker: nextTracker });
+            return nextTracker;
+          });
+        };
+
+        const updateNoBuyGoalDays = (val) => {
+          const clamped = Math.min(90, Math.max(1, Number(val) || 30));
+          setNoBuyTracker((prev) => {
+            const nextTracker = { ...prev, goalDays: clamped };
+            syncProfileMetaToCloud({ no_buy_tracker: nextTracker });
+            return nextTracker;
           });
         };
 
@@ -2482,9 +2700,19 @@
                                 <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-[#2D2A26] text-white">
                                   {p.type} • {p.status}
                                 </span>
-                                <span className="text-xs font-bold text-[#C85A32]">
-                                  {done}/{steps.length} ({pct}%)
-                                </span>
+                                <div className="flex items-center gap-2">
+                                  <span className="text-xs font-bold text-[#C85A32]">
+                                    {done}/{steps.length} ({pct}%)
+                                  </span>
+                                  <button
+                                    type="button"
+                                    onClick={() => deleteProjectItem(p.id)}
+                                    title="Удалить проект"
+                                    className="px-2 py-0.5 rounded-lg bg-[#FDF0ED] text-[#B23A24] text-xs font-bold"
+                                  >
+                                    ✕
+                                  </button>
+                                </div>
                               </div>
 
                               <h3 className="text-lg font-bold">{p.title}</h3>
@@ -2763,7 +2991,7 @@
 
                           <div className="space-y-2">
                             {openedMaterial.photoUrl ? (
-                              <div className="relative rounded-2xl overflow-hidden border border-[#E8E0D4] bg-[#FAF7F2]">
+                              <div className="rounded-2xl overflow-hidden border border-[#E8E0D4] bg-[#FAF7F2]">
                                 <img
                                   src={openedMaterial.photoUrl}
                                   alt={openedMaterial.name}
@@ -3101,9 +3329,21 @@
                               className="w-full h-44 object-cover bg-[#FAF7F2]"
                             />
                             <div className="p-5 space-y-2">
-                              {mc.author && (
-                                <p className="text-xs font-bold text-[#C85A32]">{mc.author}</p>
-                              )}
+                              <div className="flex items-center justify-between gap-2">
+                                {mc.author ? (
+                                  <p className="text-xs font-bold text-[#C85A32]">{mc.author}</p>
+                                ) : (
+                                  <span />
+                                )}
+                                <button
+                                  type="button"
+                                  onClick={() => deleteMasterclassItem(mc.id)}
+                                  title="Удалить мастер-класс"
+                                  className="px-2 py-0.5 rounded-lg bg-[#FDF0ED] text-[#B23A24] text-xs font-bold"
+                                >
+                                  ✕
+                                </button>
+                              </div>
                               <h3 className="text-base font-bold">{mc.title}</h3>
                               {mc.fileName && (
                                 <p className="text-xs text-[#5B7065] font-medium">
@@ -3167,23 +3407,22 @@
                           </a>
                           <button
                             type="button"
-                            onClick={() => {
-                              setMasterclasses((prev) => [
-                                {
-                                  id: 'mc_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+                            disabled={isSavingAction}
+                            onClick={() =>
+                              runOnce(async () => {
+                                await saveMasterclassRecord({
                                   title: item.title,
                                   author: item.studio,
                                   url: item.url,
                                   notes: item.description,
                                   fileName: '',
                                   coverUrl: previewCover
-                                },
-                                ...prev
-                              ]);
-                              showToast('Добавлено в «Мои МК»');
-                              setActiveTab('masterclasses');
-                            }}
-                            className="w-full py-2 rounded-xl bg-[#2D2A26] text-white text-xs font-bold"
+                                });
+                                showToast('Добавлено в «Мои МК»');
+                                setActiveTab('masterclasses');
+                              })
+                            }
+                            className="w-full py-2 rounded-xl bg-[#2D2A26] disabled:opacity-50 text-white text-xs font-bold"
                           >
                             Сохранить в «Мои МК»
                           </button>
@@ -3211,12 +3450,7 @@
                         min={1}
                         max={90}
                         value={noBuyTracker.goalDays}
-                        onChange={(e) =>
-                          setNoBuyTracker((prev) => ({
-                            ...prev,
-                            goalDays: Math.min(90, Math.max(1, Number(e.target.value) || 30))
-                          }))
-                        }
+                        onChange={(e) => updateNoBuyGoalDays(e.target.value)}
                         className="w-20 px-2.5 py-1.5 rounded-xl bg-[#FAF7F2] border border-[#DCD2C2] text-sm font-bold"
                       />
                     </div>
@@ -3431,32 +3665,40 @@
                     </button>
                   </form>
 
-                  {shoppingList.map((item) => (
-                    <div
-                      key={item.id}
-                      onClick={() =>
-                        setShoppingList((prev) =>
-                          prev.map((i) =>
-                            i.id === item.id ? { ...i, bought: !i.bought } : i
-                          )
-                        )
-                      }
-                      className="bg-white p-4 rounded-2xl border border-[#E8E0D4] flex items-center justify-between cursor-pointer"
-                    >
-                      <div>
-                        <p
-                          className={`font-bold text-sm ${
-                            item.bought ? 'line-through text-[#8A7F70]' : ''
-                          }`}
-                        >
-                          {item.bought ? '✅' : '⬜'} {item.name}
-                        </p>
-                        {item.reason && (
-                          <p className="text-xs text-[#7A6F61]">{item.reason}</p>
-                        )}
-                      </div>
+                  {shoppingList.length === 0 ? (
+                    <div className="bg-white rounded-3xl border border-[#E8E0D4] p-8 text-center text-xs text-[#7A6F61]">
+                      Список покупок пуст.
                     </div>
-                  ))}
+                  ) : (
+                    shoppingList.map((item) => (
+                      <div
+                        key={item.id}
+                        onClick={() => toggleShopItem(item)}
+                        className="bg-white p-4 rounded-2xl border border-[#E8E0D4] flex items-center justify-between gap-3 cursor-pointer"
+                      >
+                        <div>
+                          <p
+                            className={`font-bold text-sm ${
+                              item.bought ? 'line-through text-[#8A7F70]' : ''
+                            }`}
+                          >
+                            {item.bought ? '✅' : '⬜'} {item.name}
+                          </p>
+                          {item.reason && (
+                            <p className="text-xs text-[#7A6F61]">{item.reason}</p>
+                          )}
+                        </div>
+                        <button
+                          type="button"
+                          onClick={(e) => deleteShopItem(item.id, e)}
+                          title="Удалить"
+                          className="px-2 py-1 rounded-lg bg-[#FDF0ED] text-[#B23A24] text-xs font-bold"
+                        >
+                          ✕
+                        </button>
+                      </div>
+                    ))
+                  )}
                 </div>
               )}
             </main>
