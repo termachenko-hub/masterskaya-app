@@ -6,12 +6,11 @@
     <title>Мастерская — Учет материалов по фото, проекты и МК</title>
 
     <!-- ================================================================== -->
-    <!-- НАСТРОЙКИ ПОДКЛЮЧЕНИЯ К ВАШЕМУ SUPABASE (ВПИШИТЕ СВОЙ ANON KEY)     -->
+    <!-- НАСТРОЙКИ ПОДКЛЮЧЕНИЯ К ВАШЕМУ SUPABASE                            -->
     <!-- ================================================================== -->
     <script>
       window.__ENV__ = {
         VITE_SUPABASE_URL: "https://rnficwnpryplzoknmdgm.supabase.co",
-        // Публичный ключ вашего проекта Supabase:
         VITE_SUPABASE_ANON_KEY: "sb_publishable_B-naKGyL6opGPIj9u6juag_2QzmHw3W"
       };
     </script>
@@ -60,6 +59,36 @@
           : null;
 
       // ========================================================================
+      // МУЛЬТЯШНЫЕ ПУШИСТИКИ ДЛЯ АВАТАРА ПО УМОЛЧАНИЮ
+      // ========================================================================
+      const createFluffyAvatarUrl = (petId) => {
+        const pets = {
+          cat_yarn: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" rx="100" fill="#FDEBD8"/><polygon points="48,88 60,34 92,70" fill="#E88D4F"/><polygon points="152,88 140,34 108,70" fill="#E88D4F"/><polygon points="56,82 64,46 84,68" fill="#F7B7A3"/><polygon points="144,82 136,46 116,68" fill="#F7B7A3"/><circle cx="100" cy="108" r="56" fill="#F29E5E"/><ellipse cx="100" cy="122" rx="34" ry="26" fill="#FFF7EE"/><circle cx="80" cy="100" r="7" fill="#2D2A26"/><circle cx="120" cy="100" r="7" fill="#2D2A26"/><circle cx="82" cy="98" r="2.5" fill="#FFFFFF"/><circle cx="122" cy="98" r="2.5" fill="#FFFFFF"/><ellipse cx="66" cy="114" rx="8" ry="5" fill="#F4A29E" opacity="0.7"/><ellipse cx="134" cy="114" rx="8" ry="5" fill="#F4A29E" opacity="0.7"/><polygon points="94,113 106,113 100,120" fill="#E06D6D"/><path d="M90 124 Q100 132 110 124" fill="none" stroke="#2D2A26" stroke-width="3" stroke-linecap="round"/><circle cx="152" cy="154" r="20" fill="#C85A32"/><path d="M138 148 Q152 140 166 152 M140 160 Q154 152 164 164" fill="none" stroke="#FDEBD8" stroke-width="2.5" stroke-linecap="round"/></svg>`,
+          bunny_craft: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" rx="100" fill="#EEF4F0"/><ellipse cx="76" cy="54" rx="16" ry="42" transform="rotate(-10 76 54)" fill="#FFFDF9" stroke="#D8CFC2" stroke-width="3"/><ellipse cx="124" cy="54" rx="16" ry="42" transform="rotate(10 124 54)" fill="#FFFDF9" stroke="#D8CFC2" stroke-width="3"/><ellipse cx="76" cy="56" rx="8" ry="30" transform="rotate(-10 76 56)" fill="#F7C5C0"/><ellipse cx="124" cy="56" rx="8" ry="30" transform="rotate(10 124 56)" fill="#F7C5C0"/><circle cx="100" cy="118" r="52" fill="#FFFDF9" stroke="#D8CFC2" stroke-width="3"/><circle cx="82" cy="110" r="6.5" fill="#2D2A26"/><circle cx="118" cy="110" r="6.5" fill="#2D2A26"/><circle cx="84" cy="108" r="2.2" fill="#FFFFFF"/><circle cx="120" cy="108" r="2.2" fill="#FFFFFF"/><ellipse cx="68" cy="122" rx="8" ry="5" fill="#F7B7B2" opacity="0.75"/><ellipse cx="132" cy="122" rx="8" ry="5" fill="#F7B7B2" opacity="0.75"/><circle cx="100" cy="121" r="5" fill="#E88B84"/><path d="M92 130 Q100 137 108 130" fill="none" stroke="#2D2A26" stroke-width="3" stroke-linecap="round"/></svg>`,
+          fox_brush: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" rx="100" fill="#FDF0EB"/><polygon points="44,92 54,32 94,68" fill="#D96236"/><polygon points="156,92 146,32 106,68" fill="#D96236"/><polygon points="54,84 60,44 86,68" fill="#2D2A26"/><polygon points="146,84 140,44 114,68" fill="#2D2A26"/><ellipse cx="100" cy="112" rx="58" ry="50" fill="#E56E40"/><path d="M44 114 Q74 102 100 126 Q126 102 156 114 Q146 160 100 162 Q54 160 44 114 Z" fill="#FFF9F2"/><circle cx="78" cy="104" r="6.5" fill="#2D2A26"/><circle cx="122" cy="104" r="6.5" fill="#2D2A26"/><circle cx="80" cy="102" r="2.2" fill="#FFFFFF"/><circle cx="124" cy="102" r="2.2" fill="#FFFFFF"/><circle cx="100" cy="124" r="6" fill="#2D2A26"/><path d="M91 134 Q100 141 109 134" fill="none" stroke="#2D2A26" stroke-width="3" stroke-linecap="round"/></svg>`,
+          owl_cozy: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" rx="100" fill="#F3EFE6"/><polygon points="52,66 46,36 78,54" fill="#8C735B"/><polygon points="148,66 154,36 122,54" fill="#8C735B"/><circle cx="100" cy="112" r="56" fill="#9C8269"/><circle cx="78" cy="104" r="22" fill="#FAF6EE" stroke="#6E5844" stroke-width="3"/><circle cx="122" cy="104" r="22" fill="#FAF6EE" stroke="#6E5844" stroke-width="3"/><circle cx="78" cy="104" r="8" fill="#2D2A26"/><circle cx="122" cy="104" r="8" fill="#2D2A26"/><circle cx="81" cy="101" r="3" fill="#FFFFFF"/><circle cx="125" cy="101" r="3" fill="#FFFFFF"/><polygon points="93,116 107,116 100,130" fill="#E5A93B"/><path d="M74 142 Q100 156 126 142" fill="none" stroke="#FAF6EE" stroke-width="4" stroke-linecap="round"/></svg>`,
+          hedgehog_pins: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" rx="100" fill="#F7F0E4"/><circle cx="100" cy="106" r="62" fill="#6E5844"/><circle cx="100" cy="118" r="46" fill="#F3D8BE"/><circle cx="82" cy="110" r="6" fill="#2D2A26"/><circle cx="118" cy="110" r="6" fill="#2D2A26"/><circle cx="84" cy="108" r="2" fill="#FFFFFF"/><circle cx="120" cy="108" r="2" fill="#FFFFFF"/><circle cx="100" cy="123" r="6" fill="#3D2E22"/><ellipse cx="68" cy="122" rx="7" ry="4.5" fill="#E89B92" opacity="0.7"/><ellipse cx="132" cy="122" rx="7" ry="4.5" fill="#E89B92" opacity="0.7"/><path d="M92 132 Q100 138 108 132" fill="none" stroke="#3D2E22" stroke-width="3" stroke-linecap="round"/></svg>`
+        };
+        const svg = pets[petId] || pets.cat_yarn;
+        return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
+      };
+
+      const FLUFFY_AVATARS = [
+        { id: 'cat_yarn', label: 'Котик с клубком', url: createFluffyAvatarUrl('cat_yarn') },
+        { id: 'bunny_craft', label: 'Зайка-рукодельник', url: createFluffyAvatarUrl('bunny_craft') },
+        { id: 'fox_brush', label: 'Лисёнок-художник', url: createFluffyAvatarUrl('fox_brush') },
+        { id: 'owl_cozy', label: 'Совушка-мастер', url: createFluffyAvatarUrl('owl_cozy') },
+        { id: 'hedgehog_pins', label: 'Ёжик-игольница', url: createFluffyAvatarUrl('hedgehog_pins') }
+      ];
+
+      const getDefaultFluffyForUser = (seedStr = '') => {
+        if (!seedStr) return FLUFFY_AVATARS[0].url;
+        let sum = 0;
+        for (let i = 0; i < seedStr.length; i++) sum += seedStr.charCodeAt(i);
+        return FLUFFY_AVATARS[sum % FLUFFY_AVATARS.length].url;
+      };
+
+      // ========================================================================
       // БАЗОВЫЕ ШАБЛОНЫ ЭТАПОВ (В ИНФИНИТИВЕ)
       // ========================================================================
       const CRAFT_CATEGORIES = [
@@ -71,7 +100,6 @@
       ];
 
       const DEFAULT_STEP_TEMPLATES = [
-        // 1. Реставрация и переделка мебели
         { category: 'Реставрация и переделка мебели', title: 'Оценить состояние', usage_count: 100 },
         { category: 'Реставрация и переделка мебели', title: 'Демонтировать и разобрать', usage_count: 99 },
         { category: 'Реставрация и переделка мебели', title: 'Снять старое покрытие', usage_count: 98 },
@@ -83,13 +111,11 @@
         { category: 'Реставрация и переделка мебели', title: 'Нанести финишную защиту', usage_count: 92 },
         { category: 'Реставрация и переделка мебели', title: 'Собрать', usage_count: 91 },
 
-        // 2. Вышивка и создание брошей / украшений
         { category: 'Вышивка и создание брошей / украшений', title: 'Подготовить основу', usage_count: 100 },
         { category: 'Вышивка и создание брошей / украшений', title: 'Выполнить основную вышивку', usage_count: 99 },
         { category: 'Вышивка и создание брошей / украшений', title: 'Закрепить застёжку', usage_count: 98 },
         { category: 'Вышивка и создание брошей / украшений', title: 'Обработать край', usage_count: 97 },
 
-        // 3. Шитьё и текстильные изделия
         { category: 'Шитьё и текстильные изделия', title: 'Подготовить выкройку и рассчитать расход', usage_count: 100 },
         { category: 'Шитьё и текстильные изделия', title: 'Декатировать ткань', usage_count: 99 },
         { category: 'Шитьё и текстильные изделия', title: 'Раскроить детали', usage_count: 98 },
@@ -99,7 +125,6 @@
         { category: 'Шитьё и текстильные изделия', title: 'Провести ВТО', usage_count: 94 },
         { category: 'Шитьё и текстильные изделия', title: 'Установить фурнитуру', usage_count: 93 },
 
-        // 4. Вязание (спицы / крючок)
         { category: 'Вязание (спицы / крючок)', title: 'Связать образец и рассчитать плотность', usage_count: 100 },
         { category: 'Вязание (спицы / крючок)', title: 'Набрать петли', usage_count: 99 },
         { category: 'Вязание (спицы / крючок)', title: 'Связать основное полотно', usage_count: 98 },
@@ -107,7 +132,6 @@
         { category: 'Вязание (спицы / крючок)', title: 'Собрать изделие и закрыть петли', usage_count: 96 },
         { category: 'Вязание (спицы / крючок)', title: 'Провести ВТО', usage_count: 95 },
 
-        // 5. Декор интерьера, роспись и декупаж
         { category: 'Декор интерьера, роспись и декупаж', title: 'Подготовить поверхность', usage_count: 100 },
         { category: 'Декор интерьера, роспись и декупаж', title: 'Нанести базовый слой', usage_count: 99 },
         { category: 'Декор интерьера, роспись и декупаж', title: 'Задекорировать', usage_count: 98 },
@@ -168,25 +192,25 @@
 
       const createIllustrationUrl = (type, bg, accent) => {
         const svgs = {
-          yarn: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" fill="${bg}"/><circle cx="82" cy="105" r="46" fill="${accent}"/><circle cx="132" cy="118" r="36" fill="#e07a5f"/></svg>`,
-          project: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 220"><rect width="400" height="220" fill="${bg}"/><rect x="85" y="42" width="230" height="136" rx="14" fill="#ffffff" stroke="${accent}" stroke-width="3"/><line x1="115" y1="84" x2="285" y2="84" stroke="#e5dccd" stroke-width="6" stroke-linecap="round"/><line x1="115" y1="114" x2="245" y2="114" stroke="#e5dccd" stroke-width="6" stroke-linecap="round"/><line x1="115" y1="144" x2="210" y2="144" stroke="${accent}" stroke-width="6" stroke-linecap="round"/></svg>`
+          yarn: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" fill="${bg}"/><circle cx="82" cy="105" r="46" fill="${accent}"/><circle cx="132" cy="118" r="36" fill="#e07a5f"/></svg>`
         };
         return `data:image/svg+xml;utf8,${encodeURIComponent(svgs[type] || svgs.yarn)}`;
       };
 
-      // Пустые стартовые массивы: без навязанных примеров для пользователей
       const INITIAL_MATERIALS = [];
       const INITIAL_PROJECTS = [];
       const INITIAL_MASTERCLASSES = [];
       const INITIAL_SHOPPING_LIST = [];
 
       // ========================================================================
-      // ЭКРАН ВХОДА / РЕГИСТРАЦИИ (SUPABASE AUTH)
+      // ЭКРАН ВХОДА, РЕГИСТРАЦИИ И ВОССТАНОВЛЕНИЯ ПАРОЛЯ
       // ========================================================================
-      function AuthScreen() {
+      function AuthScreen({ recoveryMode = false, onRecoveryDone }) {
         const [isRegister, setIsRegister] = useState(false);
         const [email, setEmail] = useState('');
         const [password, setPassword] = useState('');
+        const [newPassword, setNewPassword] = useState('');
+        const [showPassword, setShowPassword] = useState(false);
         const [loading, setLoading] = useState(false);
         const [msg, setMsg] = useState(null);
 
@@ -200,7 +224,7 @@
               if (error) throw error;
               setMsg({
                 type: 'ok',
-                text: 'Аккаунт создан! Если включено подтверждение почты, проверьте письмо, или войдите прямо сейчас.'
+                text: 'Аккаунт создан! Если вход не выполнился автоматически, переключитесь на вкладку «Вход».'
               });
             } else {
               const { error } = await supabase.auth.signInWithPassword({ email, password });
@@ -212,6 +236,117 @@
             setLoading(false);
           }
         };
+
+        const handleResetPassword = async () => {
+          if (!email.trim()) {
+            setMsg({
+              type: 'err',
+              text: 'Введите ваш email в поле выше, чтобы получить ссылку для сброса пароля.'
+            });
+            return;
+          }
+          setLoading(true);
+          setMsg(null);
+          try {
+            const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+              redirectTo: window.location.origin
+            });
+            if (error) throw error;
+            setMsg({
+              type: 'ok',
+              text: 'Письмо для сброса пароля отправлено! Откройте почту и перейдите по ссылке.'
+            });
+          } catch (err) {
+            setMsg({ type: 'err', text: err.message || 'Не удалось отправить письмо для сброса' });
+          } finally {
+            setLoading(false);
+          }
+        };
+
+        const handleUpdateNewPassword = async (e) => {
+          e.preventDefault();
+          if (newPassword.length < 6) {
+            setMsg({ type: 'err', text: 'Пароль должен содержать минимум 6 символов.' });
+            return;
+          }
+          setLoading(true);
+          setMsg(null);
+          try {
+            const { error } = await supabase.auth.updateUser({ password: newPassword });
+            if (error) throw error;
+            setNewPassword('');
+            if (onRecoveryDone) onRecoveryDone();
+          } catch (err) {
+            setMsg({ type: 'err', text: err.message || 'Ошибка при обновлении пароля' });
+          } finally {
+            setLoading(false);
+          }
+        };
+
+        if (recoveryMode) {
+          return (
+            <div className="min-h-screen bg-[#FAF7F2] flex items-center justify-center p-4">
+              <div className="max-w-md w-full bg-white rounded-3xl border border-[#E8E0D4] shadow-xl p-7 space-y-5">
+                <div className="text-center space-y-2">
+                  <div className="w-14 h-14 rounded-2xl bg-[#5B7065] text-white flex items-center justify-center mx-auto text-2xl shadow-md">
+                    🔑
+                  </div>
+                  <h1 className="text-xl font-bold text-[#2D2A26]">Придумайте новый пароль</h1>
+                  <p className="text-xs text-[#6E655A]">
+                    Введите новый пароль для входа в вашу мастерскую
+                  </p>
+                </div>
+
+                <form onSubmit={handleUpdateNewPassword} className="space-y-4">
+                  <div>
+                    <label className="block text-xs font-semibold text-[#5C5449] mb-1">
+                      Новый пароль (минимум 6 символов)
+                    </label>
+                    <div className="relative">
+                      <input
+                        type={showPassword ? 'text' : 'password'}
+                        required
+                        minLength={6}
+                        placeholder="Новый пароль"
+                        value={newPassword}
+                        onChange={(e) => setNewPassword(e.target.value)}
+                        className="w-full pl-3.5 pr-11 py-2.5 rounded-xl bg-[#FAF7F2] border border-[#DCD2C2] text-sm"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowPassword((prev) => !prev)}
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-[#7A6F61] hover:text-[#2D2A26]"
+                        title={showPassword ? 'Скрыть пароль' : 'Показать пароль'}
+                      >
+                        {showPassword ? '🙈' : '👁️'}
+                      </button>
+                    </div>
+                  </div>
+
+                  {msg && (
+                    <div
+                      className={`p-3 rounded-xl text-xs font-medium ${
+                        msg.type === 'err'
+                          ? 'bg-[#FDF0ED] text-[#B23A24]'
+                          : 'bg-[#EEF4F0] text-[#3E5247]'
+                      }`}
+                    >
+                      {msg.text}
+                    </div>
+                  )}
+
+                  <button
+                    type="submit"
+                    disabled={loading}
+                    className="w-full py-3 rounded-xl bg-[#C85A32] hover:bg-[#B24C27] text-white text-sm font-bold shadow-sm transition"
+                  >
+                    {loading ? 'Сохраняем...' : 'Сохранить новый пароль и войти'}
+                  </button>
+                </form>
+              </div>
+            </div>
+          );
+        }
 
         return (
           <div className="min-h-screen bg-[#FAF7F2] flex items-center justify-center p-4">
@@ -229,7 +364,10 @@
               <div className="flex bg-[#F5F0E6] p-1 rounded-2xl">
                 <button
                   type="button"
-                  onClick={() => setIsRegister(false)}
+                  onClick={() => {
+                    setIsRegister(false);
+                    setMsg(null);
+                  }}
                   className={`flex-1 py-2 rounded-xl text-xs font-bold ${
                     !isRegister ? 'bg-white text-[#2D2A26] shadow-sm' : 'text-[#7A6F61]'
                   }`}
@@ -238,7 +376,10 @@
                 </button>
                 <button
                   type="button"
-                  onClick={() => setIsRegister(true)}
+                  onClick={() => {
+                    setIsRegister(true);
+                    setMsg(null);
+                  }}
                   className={`flex-1 py-2 rounded-xl text-xs font-bold ${
                     isRegister ? 'bg-white text-[#2D2A26] shadow-sm' : 'text-[#7A6F61]'
                   }`}
@@ -261,19 +402,43 @@
                     className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF7F2] border border-[#DCD2C2] text-sm"
                   />
                 </div>
+
                 <div>
-                  <label className="block text-xs font-semibold text-[#5C5449] mb-1">
-                    Пароль (минимум 6 символов)
-                  </label>
-                  <input
-                    type="password"
-                    required
-                    minLength={6}
-                    placeholder="••••••"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF7F2] border border-[#DCD2C2] text-sm"
-                  />
+                  <div className="flex items-center justify-between mb-1">
+                    <label className="block text-xs font-semibold text-[#5C5449]">
+                      Пароль (минимум 6 символов)
+                    </label>
+                    {!isRegister && (
+                      <button
+                        type="button"
+                        onClick={handleResetPassword}
+                        disabled={loading}
+                        className="text-xs font-semibold text-[#C85A32] hover:underline"
+                      >
+                        Забыли пароль?
+                      </button>
+                    )}
+                  </div>
+
+                  <div className="relative">
+                    <input
+                      type={showPassword ? 'text' : 'password'}
+                      required
+                      minLength={6}
+                      placeholder="••••••"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      className="w-full pl-3.5 pr-11 py-2.5 rounded-xl bg-[#FAF7F2] border border-[#DCD2C2] text-sm"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((prev) => !prev)}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-[#7A6F61] hover:text-[#2D2A26]"
+                      title={showPassword ? 'Скрыть пароль' : 'Показать пароль'}
+                    >
+                      {showPassword ? '🙈' : '👁️'}
+                    </button>
+                  </div>
                 </div>
 
                 {msg && (
@@ -306,11 +471,164 @@
       }
 
       // ========================================================================
+      // КОМПОНЕНТ УМНОГО ПОИСКА И ДОБАВЛЕНИЯ ЭТАПА
+      // ========================================================================
+      function StepPickerInput({
+        category,
+        stepTemplates,
+        onSelectStep,
+        onSaveNewTemplate,
+        placeholder = 'Начните вводить этап (например: Зашкурить, Вышить...)'
+      }) {
+        const [query, setQuery] = useState('');
+        const [open, setOpen] = useState(false);
+
+        const q = query.trim().toLowerCase();
+        const inCategory = stepTemplates.filter((t) => t.category === category);
+        const otherCategories = stepTemplates.filter((t) => t.category !== category);
+
+        const filterFn = (item) => !q || item.title.toLowerCase().includes(q);
+        const inCategoryMatches = inCategory.filter(filterFn).slice(0, 8);
+        const otherMatches = q ? otherCategories.filter(filterFn).slice(0, 5) : [];
+
+        const normalized = normalizeStepTitle(query);
+        const hasExactMatch = stepTemplates.some(
+          (t) => t.title.toLowerCase() === normalized.toLowerCase()
+        );
+
+        const handlePick = (title, isFromTemplate) => {
+          const clean = normalizeStepTitle(title);
+          if (!clean) return;
+          onSelectStep(clean, isFromTemplate);
+          setQuery('');
+          setOpen(false);
+        };
+
+        return (
+          <div className="space-y-2 relative">
+            <div className="flex gap-2">
+              <input
+                type="text"
+                value={query}
+                onFocus={() => setOpen(true)}
+                onChange={(e) => {
+                  setQuery(e.target.value);
+                  setOpen(true);
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    if (normalized) {
+                      handlePick(normalized, hasExactMatch);
+                    }
+                  }
+                }}
+                placeholder={placeholder}
+                className="flex-1 px-3 py-2 rounded-xl bg-white border border-[#DCD2C2] text-xs sm:text-sm"
+              />
+              <button
+                type="button"
+                disabled={!normalized}
+                onClick={() => handlePick(normalized, hasExactMatch)}
+                className="px-3.5 py-2 rounded-xl bg-[#2D2A26] disabled:opacity-40 text-white text-xs font-bold whitespace-nowrap"
+              >
+                + Добавить
+              </button>
+            </div>
+
+            {open && (
+              <div className="bg-white border border-[#DCD2C2] rounded-2xl shadow-lg p-2 space-y-2 z-20">
+                <div className="flex items-center justify-between px-2 pt-0.5">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-[#7A6F61]">
+                    Совпадения ({category})
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setOpen(false)}
+                    className="text-xs text-[#7A6F61] hover:text-[#2D2A26]"
+                  >
+                    Свернуть
+                  </button>
+                </div>
+
+                {inCategoryMatches.length > 0 ? (
+                  <div className="max-h-40 overflow-y-auto divide-y divide-[#F3ECE0]">
+                    {inCategoryMatches.map((tpl) => (
+                      <button
+                        key={tpl.id || `${tpl.category}-${tpl.title}`}
+                        type="button"
+                        onClick={() => handlePick(tpl.title, true)}
+                        className="w-full text-left px-3 py-1.5 hover:bg-[#FAF7F2] rounded-xl flex items-center justify-between text-xs"
+                      >
+                        <span className="font-medium text-[#2D2A26]">{tpl.title}</span>
+                        <span className="text-[11px] text-[#7A6F61]">+ выбрать</span>
+                      </button>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="px-3 py-1.5 text-xs text-[#7A6F61]">
+                    Совпадений в этой категории не найдено.
+                  </p>
+                )}
+
+                {otherMatches.length > 0 && (
+                  <div className="pt-1 border-t border-[#EFE8DC]">
+                    <p className="px-2 pb-1 text-[11px] font-bold text-[#7A6F61]">
+                      Найдено в других направлениях:
+                    </p>
+                    {otherMatches.map((tpl) => (
+                      <button
+                        key={`${tpl.category}-${tpl.title}`}
+                        type="button"
+                        onClick={() => handlePick(tpl.title, true)}
+                        className="w-full text-left px-3 py-1.5 hover:bg-[#FAF7F2] rounded-xl flex items-center justify-between text-xs"
+                      >
+                        <span>{tpl.title}</span>
+                        <span className="text-[11px] text-[#8A7F70]">{tpl.category}</span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+
+                {normalized && !hasExactMatch && (
+                  <div className="pt-2 border-t border-[#EFE8DC] px-2.5 py-2 flex flex-wrap items-center justify-between gap-2 bg-[#FAF7F2] rounded-xl">
+                    <span className="text-xs text-[#5C5449]">
+                      Новый этап: <strong>«{normalized}»</strong>
+                    </span>
+                    <div className="flex flex-wrap gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => handlePick(normalized, false)}
+                        className="px-2.5 py-1 rounded-lg bg-[#EFE8DC] text-xs font-semibold text-[#2D2A26]"
+                      >
+                        Только в проект
+                      </button>
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          await onSaveNewTemplate(category, normalized);
+                          handlePick(normalized, false);
+                        }}
+                        className="px-2.5 py-1 rounded-lg bg-[#5B7065] text-white text-xs font-semibold"
+                      >
+                        Сохранить в общую базу и добавить
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        );
+      }
+
+      // ========================================================================
       // ОСНОВНОЕ ПРИЛОЖЕНИЕ «МАСТЕРСКАЯ»
       // ========================================================================
       function App() {
         const [session, setSession] = useState(null);
         const [authLoading, setAuthLoading] = useState(isSupabaseConfigured);
+        const [isPasswordRecovery, setIsPasswordRecovery] = useState(false);
         const [userProfile, setUserProfile] = useState(null);
 
         const [activeTab, setActiveTab] = useState('projects');
@@ -343,13 +661,32 @@
           }
         });
 
-        // Общая библиотека шаблонов этапов (базовые + добавленные пользователями)
         const [stepTemplates, setStepTemplates] = useState(() => {
           try {
             const saved = JSON.parse(localStorage.getItem('m_step_templates'));
             return Array.isArray(saved) && saved.length > 0 ? saved : DEFAULT_STEP_TEMPLATES;
           } catch {
             return DEFAULT_STEP_TEMPLATES;
+          }
+        });
+
+        const [localProfile, setLocalProfile] = useState(() => {
+          try {
+            return (
+              JSON.parse(localStorage.getItem('m_profile')) || {
+                display_name: '',
+                bio: '',
+                favorite_category: CRAFT_CATEGORIES[0],
+                avatar_url: FLUFFY_AVATARS[0].url
+              }
+            );
+          } catch {
+            return {
+              display_name: '',
+              bio: '',
+              favorite_category: CRAFT_CATEGORIES[0],
+              avatar_url: FLUFFY_AVATARS[0].url
+            };
           }
         });
 
@@ -365,7 +702,6 @@
           setTimeout(() => setToast(null), 3500);
         };
 
-        // Локальное резервное сохранение
         useEffect(() => {
           try {
             localStorage.setItem('m_mats', JSON.stringify(materials));
@@ -373,27 +709,33 @@
             localStorage.setItem('m_mcs', JSON.stringify(masterclasses));
             localStorage.setItem('m_shop', JSON.stringify(shoppingList));
             localStorage.setItem('m_step_templates', JSON.stringify(stepTemplates));
+            localStorage.setItem('m_profile', JSON.stringify(localProfile));
           } catch {}
-        }, [materials, projects, masterclasses, shoppingList, stepTemplates]);
+        }, [materials, projects, masterclasses, shoppingList, stepTemplates, localProfile]);
 
-        // Проверка авторизации и загрузка данных из Supabase
         useEffect(() => {
           if (!supabase) return;
           supabase.auth.getSession().then(({ data: { session: s } }) => {
             setSession(s);
             setAuthLoading(false);
-            if (s?.user) fetchCloudData(s.user.id);
+            if (s?.user) fetchCloudData(s.user);
           });
           const {
             data: { subscription }
-          } = supabase.auth.onAuthStateChange((_ev, s) => {
+          } = supabase.auth.onAuthStateChange((ev, s) => {
+            if (ev === 'PASSWORD_RECOVERY') {
+              setIsPasswordRecovery(true);
+            }
             setSession(s);
-            if (s?.user) fetchCloudData(s.user.id);
+            if (s?.user) fetchCloudData(s.user);
           });
           return () => subscription.unsubscribe();
         }, []);
 
-        const fetchCloudData = async (userId) => {
+        const fetchCloudData = async (user) => {
+          const userId = user.id;
+          const defaultAvatar = getDefaultFluffyForUser(user.email || userId);
+
           try {
             const [{ data: prof }, { data: mats }, { data: projs }, { data: tpls }] =
               await Promise.all([
@@ -406,7 +748,49 @@
                   .order('usage_count', { ascending: false })
               ]);
 
-            if (prof) setUserProfile(prof);
+            if (prof) {
+              setUserProfile(prof);
+              const resolvedAvatar = prof.avatar_url || defaultAvatar;
+              setLocalProfile((prev) => ({
+                ...prev,
+                display_name: prof.display_name || prev.display_name || '',
+                bio: prof.bio || prev.bio || '',
+                favorite_category:
+                  prof.favorite_category || prev.favorite_category || CRAFT_CATEGORIES[0],
+                avatar_url: resolvedAvatar
+              }));
+              if (typeof prof.no_buy_enabled === 'boolean') {
+                setNoBuyMode({
+                  enabled: prof.no_buy_enabled,
+                  goalDays: prof.no_buy_goal_days || 30,
+                  currentStreak: prof.no_buy_streak || 0
+                });
+              }
+              if (prof.favorite_category) {
+                setNewProjCategory(prof.favorite_category);
+              }
+            } else {
+              const initialProf = {
+                id: userId,
+                display_name: '',
+                bio: '',
+                favorite_category: CRAFT_CATEGORIES[0],
+                avatar_url: defaultAvatar,
+                no_buy_enabled: true,
+                no_buy_goal_days: 30,
+                no_buy_streak: 0,
+                ai_requests_used: 0,
+                ai_requests_limit: 15
+              };
+              setLocalProfile((prev) => ({ ...prev, avatar_url: defaultAvatar }));
+              const { data: created } = await supabase
+                .from('user_profiles')
+                .upsert([initialProf])
+                .select()
+                .maybeSingle();
+              if (created) setUserProfile(created);
+            }
+
             if (mats) {
               setMaterials(
                 mats.map((m) => ({
@@ -450,7 +834,6 @@
           }
         };
 
-        // Синхронизация изменённого проекта в Supabase
         const syncProjectToCloud = async (updatedProject) => {
           if (!supabase || !session?.user) return;
           try {
@@ -471,23 +854,109 @@
         };
 
         // ====================================================================
-        // СОСТОЯНИЕ ФОРМЫ СОЗДАНИЯ ПРОЕКТА И УМНОГО ПОИСКА ЭТАПОВ
+        // ПРОФИЛЬ ПОЛЬЗОВАТЕЛЯ (ОТКРЫВАЕТСЯ ПО КЛИКУ НА ИКОНКУ В ШАПКЕ)
+        // ====================================================================
+        const [profileFormName, setProfileFormName] = useState('');
+        const [profileFormBio, setProfileFormBio] = useState('');
+        const [profileFormCategory, setProfileFormCategory] = useState(CRAFT_CATEGORIES[0]);
+        const [profileFormAvatar, setProfileFormAvatar] = useState(FLUFFY_AVATARS[0].url);
+        const [profileAvatarBlob, setProfileAvatarBlob] = useState(null);
+        const [profileSaving, setProfileSaving] = useState(false);
+        const avatarInputRef = useRef(null);
+
+        const openProfileTab = () => {
+          setProfileFormName(localProfile.display_name || '');
+          setProfileFormBio(localProfile.bio || '');
+          setProfileFormCategory(localProfile.favorite_category || CRAFT_CATEGORIES[0]);
+          setProfileFormAvatar(localProfile.avatar_url || FLUFFY_AVATARS[0].url);
+          setProfileAvatarBlob(null);
+          setActiveTab('profile');
+        };
+
+        const handleAvatarFileSelect = async (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          try {
+            const compressed = await compressImageFile(file, 400);
+            setProfileAvatarBlob(compressed.blob);
+            setProfileFormAvatar(compressed.dataUrl);
+          } catch {
+            showToast('Не удалось обработать фотографию');
+          }
+        };
+
+        const handleSaveProfile = async (e) => {
+          e.preventDefault();
+          setProfileSaving(true);
+
+          let finalAvatarUrl = profileFormAvatar || FLUFFY_AVATARS[0].url;
+          if (supabase && session?.user && profileAvatarBlob) {
+            try {
+              const path = `${session.user.id}/avatar_${Date.now()}.jpg`;
+              const { error } = await supabase.storage
+                .from('workshop-photos')
+                .upload(path, profileAvatarBlob, { contentType: 'image/jpeg', upsert: true });
+              if (!error) {
+                const { data } = supabase.storage.from('workshop-photos').getPublicUrl(path);
+                finalAvatarUrl = data.publicUrl;
+              }
+            } catch {}
+          }
+
+          const updatedLocal = {
+            display_name: profileFormName.trim(),
+            bio: profileFormBio.trim(),
+            favorite_category: profileFormCategory,
+            avatar_url: finalAvatarUrl
+          };
+          setLocalProfile(updatedLocal);
+          setNewProjCategory(profileFormCategory);
+          setProfileAvatarBlob(null);
+
+          if (supabase && session?.user) {
+            try {
+              const payload = {
+                id: session.user.id,
+                display_name: updatedLocal.display_name,
+                bio: updatedLocal.bio,
+                favorite_category: updatedLocal.favorite_category,
+                avatar_url: finalAvatarUrl,
+                no_buy_enabled: noBuyMode.enabled,
+                no_buy_goal_days: Number(noBuyMode.goalDays) || 30,
+                no_buy_streak: Number(noBuyMode.currentStreak) || 0,
+                updated_at: new Date().toISOString()
+              };
+              const { data } = await supabase
+                .from('user_profiles')
+                .upsert([payload])
+                .select()
+                .maybeSingle();
+              if (data) setUserProfile(data);
+            } catch (err) {
+              console.error(err);
+            }
+          }
+
+          setProfileSaving(false);
+          showToast('Профиль мастера сохранён!');
+        };
+
+        // ====================================================================
+        // СОЗДАНИЕ ПРОЕКТА И ОБЩАЯ БАЗА ЭТАПОВ
         // ====================================================================
         const [isCreatingProject, setIsCreatingProject] = useState(false);
         const [projectFilter, setProjectFilter] = useState('Все');
         const [newProjTitle, setNewProjTitle] = useState('');
-        const [newProjCategory, setNewProjCategory] = useState(CRAFT_CATEGORIES[0]);
+        const [newProjCategory, setNewProjCategory] = useState(
+          localProfile.favorite_category || CRAFT_CATEGORIES[0]
+        );
         const [newProjStatus, setNewProjStatus] = useState('В работе');
         const [newProjGoal, setNewProjGoal] = useState('');
         const [draftSteps, setDraftSteps] = useState([]);
-        const [stepQuery, setStepQuery] = useState('');
-        const [showStepDropdown, setShowStepDropdown] = useState(false);
 
-        // Состояние редактирования этапов внутри существующего проекта
-        const [editingStepKey, setEditingStepKey] = useState(null); // `${projectId}:${stepId}`
+        const [editingStepKey, setEditingStepKey] = useState(null);
         const [editingStepText, setEditingStepText] = useState('');
 
-        // Увеличить счётчик популярности шаблона этапа
         const incrementTemplateUsage = async (category, title) => {
           setStepTemplates((prev) =>
             prev
@@ -514,7 +983,6 @@
           }
         };
 
-        // Сохранить новый пользовательский этап в общую базу step_templates
         const saveNewTemplateToSharedDb = async (category, title) => {
           const cleanTitle = normalizeStepTitle(title);
           if (!cleanTitle) return;
@@ -546,7 +1014,6 @@
           showToast(`Этап «${cleanTitle}» сохранён в общую базу подсказок`);
         };
 
-        // Добавить этап в черновик нового проекта (из подсказки или вручную)
         const addDraftStep = (title, fromExistingTemplate = false) => {
           const cleanTitle = normalizeStepTitle(title);
           if (!cleanTitle) return;
@@ -563,32 +1030,8 @@
           if (fromExistingTemplate) {
             incrementTemplateUsage(newProjCategory, cleanTitle);
           }
-
-          setStepQuery('');
-          setShowStepDropdown(false);
         };
 
-        // Совпадения при вводе этапа: сначала в выбранной категории, затем в остальных
-        const getMatchingTemplates = () => {
-          const q = stepQuery.trim().toLowerCase();
-          const inCategory = stepTemplates.filter((t) => t.category === newProjCategory);
-          const otherCategories = stepTemplates.filter((t) => t.category !== newProjCategory);
-
-          const filterFn = (item) => !q || item.title.toLowerCase().includes(q);
-
-          return {
-            inCategoryMatches: inCategory.filter(filterFn).slice(0, 8),
-            otherMatches: q ? otherCategories.filter(filterFn).slice(0, 5) : []
-          };
-        };
-
-        const { inCategoryMatches, otherMatches } = getMatchingTemplates();
-        const trimmedQuery = normalizeStepTitle(stepQuery);
-        const hasExactMatch = stepTemplates.some(
-          (t) => t.title.toLowerCase() === trimmedQuery.toLowerCase()
-        );
-
-        // Создать проект и сохранить в Supabase
         const handleCreateProject = async (e) => {
           e.preventDefault();
           if (!newProjTitle.trim()) return;
@@ -632,12 +1075,10 @@
           setNewProjTitle('');
           setNewProjGoal('');
           setDraftSteps([]);
-          setStepQuery('');
           setIsCreatingProject(false);
           showToast('Новый проект добавлен!');
         };
 
-        // Управление этапами внутри существующего проекта
         const updateProjectSteps = (projectId, updaterFn) => {
           let updatedForCloud = null;
           setProjects((prev) =>
@@ -657,6 +1098,22 @@
           );
           if (updatedForCloud) {
             syncProjectToCloud(updatedForCloud);
+          }
+        };
+
+        const addStepToExistingProject = (project, title, fromExistingTemplate = false) => {
+          const clean = normalizeStepTitle(title);
+          if (!clean) return;
+          updateProjectSteps(project.id, (steps) => [
+            ...steps,
+            {
+              id: 'st_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+              text: clean,
+              done: false
+            }
+          ]);
+          if (fromExistingTemplate) {
+            incrementTemplateUsage(project.type || CRAFT_CATEGORIES[0], clean);
           }
         };
 
@@ -838,6 +1295,18 @@
           );
         }
 
+        if (isSupabaseConfigured && isPasswordRecovery) {
+          return (
+            <AuthScreen
+              recoveryMode={true}
+              onRecoveryDone={() => {
+                setIsPasswordRecovery(false);
+                showToast('Пароль успешно обновлён!');
+              }}
+            />
+          );
+        }
+
         if (isSupabaseConfigured && !session) {
           return <AuthScreen />;
         }
@@ -845,6 +1314,12 @@
         const remainingQuota = userProfile
           ? Math.max(0, userProfile.ai_requests_limit - userProfile.ai_requests_used)
           : 15;
+
+        const userEmail = session?.user?.email || 'Автономный режим';
+        const displayNameOrEmail =
+          localProfile.display_name || (session?.user?.email ? session.user.email.split('@')[0] : 'Мастер');
+        const currentAvatarUrl =
+          localProfile.avatar_url || getDefaultFluffyForUser(session?.user?.email || '');
 
         const filteredProjects =
           projectFilter === 'Все'
@@ -861,7 +1336,7 @@
 
             {/* ШАПКА */}
             <header className="sticky top-0 z-30 bg-[#FAF7F2]/95 backdrop-blur-md border-b border-[#E8E0D4]">
-              <div className="max-w-6xl mx-auto px-4 py-3.5 flex items-center justify-between gap-3">
+              <div className="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-2xl bg-[#C85A32] text-white flex items-center justify-center text-lg shadow-sm">
                     ✂️
@@ -870,16 +1345,17 @@
                     <h1 className="text-lg font-bold text-[#2D2A26]">Мастерская</h1>
                     <p className="text-xs text-[#7A6F61] hidden sm:block">
                       {isSupabaseConfigured
-                        ? `Облачный режим • Осталось ИИ-сканов: ${remainingQuota}/${userProfile?.ai_requests_limit || 15}`
+                        ? `Осталось ИИ-сканов: ${remainingQuota}/${userProfile?.ai_requests_limit || 15}`
                         : 'Автономный режим'}
                     </p>
                   </div>
                 </div>
 
+                {/* ПРАВЫЙ ВЕРХНИЙ УГОЛ: БЫСТРЫЕ КНОПКИ + ИКОНКА ПРОФИЛЯ С EMAIL */}
                 <div className="flex items-center gap-2">
                   <button
                     onClick={() => setNoBuyMode({ ...noBuyMode, enabled: !noBuyMode.enabled })}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-semibold border ${
+                    className={`hidden md:inline-flex px-3 py-1.5 rounded-xl text-xs font-semibold border ${
                       noBuyMode.enabled
                         ? 'bg-[#EEF4F0] border-[#5B7065]/40 text-[#3E5247]'
                         : 'bg-[#F5F0E6] border-[#E0D6C6] text-[#7A6F61]'
@@ -892,15 +1368,45 @@
 
                   <button
                     onClick={() => setActiveTab('scanner')}
-                    className="bg-[#C85A32] hover:bg-[#B24C27] text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-xl shadow-sm"
+                    className="bg-[#C85A32] hover:bg-[#B24C27] text-white text-xs sm:text-sm font-semibold px-3 py-2 rounded-xl shadow-sm"
                   >
                     📷 По фото
+                  </button>
+
+                  {/* ИКОНКА ПРОФИЛЯ С EMAIL РЕГИСТРАЦИИ */}
+                  <button
+                    type="button"
+                    onClick={openProfileTab}
+                    title="Открыть профиль мастера"
+                    className={`flex items-center gap-2.5 pl-1.5 pr-3 py-1 rounded-2xl border transition ${
+                      activeTab === 'profile'
+                        ? 'bg-[#2D2A26] text-white border-[#2D2A26]'
+                        : 'bg-white hover:bg-[#F5F0E6] text-[#2D2A26] border-[#E5DCCD]'
+                    }`}
+                  >
+                    <img
+                      src={currentAvatarUrl}
+                      alt="Аватар мастера"
+                      className="w-8 h-8 rounded-full object-cover bg-[#FDEBD8] border border-[#E5DCCD]"
+                    />
+                    <div className="text-left leading-tight">
+                      <p className="text-xs font-bold truncate max-w-[120px] sm:max-w-[160px]">
+                        {displayNameOrEmail}
+                      </p>
+                      <p
+                        className={`text-[10px] truncate max-w-[120px] sm:max-w-[180px] ${
+                          activeTab === 'profile' ? 'text-[#D6CEC2]' : 'text-[#7A6F61]'
+                        }`}
+                      >
+                        {userEmail}
+                      </p>
+                    </div>
                   </button>
 
                   {isSupabaseConfigured && session && (
                     <button
                       onClick={() => supabase.auth.signOut()}
-                      className="px-2.5 py-2 rounded-xl bg-[#EFE8DC] text-xs font-semibold text-[#5C5449]"
+                      className="px-2.5 py-2 rounded-xl bg-[#EFE8DC] hover:bg-[#E5DCCD] text-xs font-semibold text-[#5C5449]"
                     >
                       Выйти
                     </button>
@@ -932,6 +1438,213 @@
             </header>
 
             <main className="max-w-6xl mx-auto px-4 pt-6">
+              {/* 0. ПРОФИЛЬ ПОЛЬЗОВАТЕЛЯ */}
+              {activeTab === 'profile' && (
+                <div className="max-w-3xl mx-auto space-y-6">
+                  <form
+                    onSubmit={handleSaveProfile}
+                    className="bg-white rounded-3xl border border-[#E8E0D4] p-6 sm:p-8 shadow-sm space-y-6"
+                  >
+                    <div className="flex flex-col sm:flex-row items-center gap-5 pb-5 border-b border-[#EFE8DC]">
+                      <div className="relative">
+                        <img
+                          src={profileFormAvatar}
+                          alt="Аватар профиля"
+                          className="w-24 h-24 rounded-full object-cover bg-[#FDEBD8] border-2 border-[#E5DCCD] shadow-sm"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => avatarInputRef.current?.click()}
+                          className="absolute -bottom-1 -right-1 px-2.5 py-1 rounded-full bg-[#C85A32] text-white text-[11px] font-bold shadow"
+                        >
+                          📷 Фото
+                        </button>
+                        <input
+                          ref={avatarInputRef}
+                          type="file"
+                          accept="image/*"
+                          onChange={handleAvatarFileSelect}
+                          className="hidden"
+                        />
+                      </div>
+
+                      <div className="text-center sm:text-left space-y-1 flex-1">
+                        <h2 className="text-xl font-bold text-[#2D2A26]">
+                          {profileFormName || displayNameOrEmail}
+                        </h2>
+                        <p className="text-xs font-medium text-[#5B7065]">
+                          ✉️ Аккаунт: {userEmail}
+                        </p>
+                        <p className="text-xs text-[#7A6F61]">
+                          Загрузите своё фото или выберите одного из пушистых помощников мастерской
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* ВЫБОР МУЛЬТЯШНЫХ ПУШИСТИКОВ ПО УМОЛЧАНИЮ */}
+                    <div className="space-y-2.5">
+                      <div className="flex items-center justify-between">
+                        <label className="text-xs font-bold text-[#5C5449]">
+                          Выбрать пушистика на аватар
+                        </label>
+                        <button
+                          type="button"
+                          onClick={() => avatarInputRef.current?.click()}
+                          className="text-xs font-semibold text-[#C85A32] hover:underline"
+                        >
+                          + Загрузить своё фото с устройства
+                        </button>
+                      </div>
+
+                      <div className="grid grid-cols-5 gap-2.5">
+                        {FLUFFY_AVATARS.map((pet) => {
+                          const selected = profileFormAvatar === pet.url;
+                          return (
+                            <button
+                              key={pet.id}
+                              type="button"
+                              onClick={() => {
+                                setProfileFormAvatar(pet.url);
+                                setProfileAvatarBlob(null);
+                              }}
+                              className={`p-2 rounded-2xl border text-center transition flex flex-col items-center gap-1.5 ${
+                                selected
+                                  ? 'bg-[#FAF7F2] border-[#C85A32] ring-2 ring-[#C85A32]/20'
+                                  : 'bg-white border-[#EFE8DC] hover:bg-[#FAF7F2]'
+                              }`}
+                            >
+                              <img
+                                src={pet.url}
+                                alt={pet.label}
+                                className="w-12 h-12 sm:w-14 sm:h-14 rounded-full"
+                              />
+                              <span className="text-[10px] font-semibold text-[#5C5449] leading-tight">
+                                {pet.label}
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div>
+                        <label className="block text-xs font-semibold text-[#5C5449] mb-1">
+                          Имя или творческий псевдоним
+                        </label>
+                        <input
+                          type="text"
+                          placeholder="Например: Ёся / Мастерская тепла"
+                          value={profileFormName}
+                          onChange={(e) => setProfileFormName(e.target.value)}
+                          className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF7F2] border border-[#DCD2C2] text-sm"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-semibold text-[#5C5449] mb-1">
+                          Основное направление (подставляется в новые проекты)
+                        </label>
+                        <select
+                          value={profileFormCategory}
+                          onChange={(e) => setProfileFormCategory(e.target.value)}
+                          className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF7F2] border border-[#DCD2C2] text-sm"
+                        >
+                          {CRAFT_CATEGORIES.map((cat) => (
+                            <option key={cat} value={cat}>
+                              {cat}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-semibold text-[#5C5449] mb-1">
+                        О себе и своей мастерской
+                      </label>
+                      <textarea
+                        rows={3}
+                        placeholder="Что любите создавать, переделывать или коллекционировать..."
+                        value={profileFormBio}
+                        onChange={(e) => setProfileFormBio(e.target.value)}
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF7F2] border border-[#DCD2C2] text-sm"
+                      />
+                    </div>
+
+                    {/* НАСТРОЙКИ РЕЖИМА БЕЗ ПОКУПОК */}
+                    <div className="bg-[#FAF7F2] p-4 rounded-2xl border border-[#EFE8DC] flex flex-wrap items-center justify-between gap-3">
+                      <div>
+                        <p className="text-xs font-bold text-[#2D2A26]">
+                          🛡️ Режим «Без лишних покупок» (No-Buy)
+                        </p>
+                        <p className="text-[11px] text-[#7A6F61]">
+                          Помогает сначала использовать запасы со склада
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <label className="text-xs text-[#5C5449]">Цель (дней):</label>
+                        <input
+                          type="number"
+                          min={1}
+                          max={365}
+                          value={noBuyMode.goalDays}
+                          onChange={(e) =>
+                            setNoBuyMode({
+                              ...noBuyMode,
+                              goalDays: Number(e.target.value) || 30
+                            })
+                          }
+                          className="w-20 px-2.5 py-1.5 rounded-xl bg-white border border-[#DCD2C2] text-xs font-bold"
+                        />
+                      </div>
+                    </div>
+
+                    {/* СВОДКА СТАТИСТИКИ МАСТЕРСКОЙ */}
+                    <div className="grid grid-cols-3 gap-3 text-center">
+                      <div className="bg-[#FAF7F2] p-3 rounded-2xl border border-[#EFE8DC]">
+                        <p className="text-lg font-extrabold text-[#2D2A26]">{projects.length}</p>
+                        <p className="text-[11px] text-[#7A6F61]">Проектов</p>
+                      </div>
+                      <div className="bg-[#FAF7F2] p-3 rounded-2xl border border-[#EFE8DC]">
+                        <p className="text-lg font-extrabold text-[#2D2A26]">{materials.length}</p>
+                        <p className="text-[11px] text-[#7A6F61]">Материалов</p>
+                      </div>
+                      <div className="bg-[#FAF7F2] p-3 rounded-2xl border border-[#EFE8DC]">
+                        <p className="text-lg font-extrabold text-[#C85A32]">
+                          {remainingQuota}/{userProfile?.ai_requests_limit || 15}
+                        </p>
+                        <p className="text-[11px] text-[#7A6F61]">ИИ-сканов</p>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          localStorage.removeItem('m_mats');
+                          localStorage.removeItem('m_projs');
+                          localStorage.removeItem('m_mcs');
+                          localStorage.removeItem('m_shop');
+                          showToast('Локальный кэш браузера очищен');
+                        }}
+                        className="px-3.5 py-2 rounded-xl bg-[#F5F0E6] text-xs font-semibold text-[#5C5449]"
+                      >
+                        Очистить локальный кэш
+                      </button>
+
+                      <button
+                        type="submit"
+                        disabled={profileSaving}
+                        className="px-6 py-2.5 rounded-xl bg-[#C85A32] hover:bg-[#B24C27] text-white text-xs sm:text-sm font-bold shadow-sm"
+                      >
+                        {profileSaving ? 'Сохраняем...' : 'Сохранить профиль'}
+                      </button>
+                    </div>
+                  </form>
+                </div>
+              )}
+
               {/* 1. ПРОЕКТЫ И ЧЕК-ЛИСТЫ ЭТАПОВ */}
               {activeTab === 'projects' && (
                 <div className="space-y-6">
@@ -961,7 +1674,7 @@
                     </button>
                   </div>
 
-                  {/* ФОРМА СОЗДАНИЯ ПРОЕКТА С ПОИСКОМ СОВПАДЕНИЙ И ОБЩЕЙ БАЗОЙ ЭТАПОВ */}
+                  {/* ФОРМА СОЗДАНИЯ ПРОЕКТА */}
                   {isCreatingProject && (
                     <form
                       onSubmit={handleCreateProject}
@@ -1032,141 +1745,32 @@
                         </div>
                       </div>
 
-                      {/* ПОИСК ЭТАПОВ С ВЫПАДАЮЩИМИ СОВПАДЕНИЯМИ И СОХРАНЕНИЕМ В ОБЩУЮ БАЗУ */}
-                      <div className="space-y-2.5 relative">
+                      <div className="space-y-2">
                         <div className="flex items-center justify-between gap-2">
                           <label className="text-xs font-semibold text-[#5C5449]">
-                            Добавить этап (введите текст — появятся совпадения из базы)
+                            Добавить этапы (начните вводить — появятся совпадения из базы)
                           </label>
                           <button
                             type="button"
                             onClick={() => {
-                              inCategoryMatches.forEach((tpl) =>
-                                addDraftStep(tpl.title, true)
-                              );
+                              stepTemplates
+                                .filter((t) => t.category === newProjCategory)
+                                .forEach((tpl) => addDraftStep(tpl.title, true));
                             }}
                             className="text-xs font-semibold text-[#C85A32] hover:underline"
                           >
-                            + Добавить базовые этапы категории
+                            + Добавить все базовые этапы категории
                           </button>
                         </div>
 
-                        <div className="flex gap-2">
-                          <input
-                            type="text"
-                            value={stepQuery}
-                            onFocus={() => setShowStepDropdown(true)}
-                            onChange={(e) => {
-                              setStepQuery(e.target.value);
-                              setShowStepDropdown(true);
-                            }}
-                            onKeyDown={(e) => {
-                              if (e.key === 'Enter') {
-                                e.preventDefault();
-                                if (trimmedQuery) {
-                                  addDraftStep(trimmedQuery, hasExactMatch);
-                                }
-                              }
-                            }}
-                            placeholder="Начните вводить этап (например: Зашкурить, Вышить...)"
-                            className="flex-1 px-3.5 py-2.5 rounded-xl bg-[#FAF7F2] border border-[#DCD2C2] text-sm"
-                          />
-                          <button
-                            type="button"
-                            onClick={() => addDraftStep(trimmedQuery, hasExactMatch)}
-                            disabled={!trimmedQuery}
-                            className="px-4 py-2.5 rounded-xl bg-[#2D2A26] disabled:opacity-40 text-white text-xs font-bold"
-                          >
-                            + В список
-                          </button>
-                        </div>
-
-                        {/* ВЫПАДАЮЩИЙ СПИСОК СОВПАДЕНИЙ / ПРЕДЛОЖЕНИЕ СОХРАНИТЬ В ОБЩУЮ БАЗУ */}
-                        {showStepDropdown && (
-                          <div className="bg-white border border-[#DCD2C2] rounded-2xl shadow-lg p-2 space-y-2 z-20">
-                            <div className="flex items-center justify-between px-2 pt-1">
-                              <span className="text-[11px] font-bold uppercase tracking-wider text-[#7A6F61]">
-                                Совпадения ({newProjCategory})
-                              </span>
-                              <button
-                                type="button"
-                                onClick={() => setShowStepDropdown(false)}
-                                className="text-xs text-[#7A6F61] hover:text-[#2D2A26]"
-                              >
-                                Свернуть
-                              </button>
-                            </div>
-
-                            {inCategoryMatches.length > 0 ? (
-                              <div className="max-h-44 overflow-y-auto divide-y divide-[#F3ECE0]">
-                                {inCategoryMatches.map((tpl) => (
-                                  <button
-                                    key={tpl.id || tpl.title}
-                                    type="button"
-                                    onClick={() => addDraftStep(tpl.title, true)}
-                                    className="w-full text-left px-3 py-2 hover:bg-[#FAF7F2] rounded-xl flex items-center justify-between text-xs"
-                                  >
-                                    <span className="font-medium text-[#2D2A26]">{tpl.title}</span>
-                                    <span className="text-[11px] text-[#7A6F61]">+ добавить</span>
-                                  </button>
-                                ))}
-                              </div>
-                            ) : (
-                              <p className="px-3 py-2 text-xs text-[#7A6F61]">
-                                Совпадений в этой категории не найдено.
-                              </p>
-                            )}
-
-                            {otherMatches.length > 0 && (
-                              <div className="pt-1 border-t border-[#EFE8DC]">
-                                <p className="px-2 pb-1 text-[11px] font-bold text-[#7A6F61]">
-                                  Найдено в других направлениях:
-                                </p>
-                                {otherMatches.map((tpl) => (
-                                  <button
-                                    key={`${tpl.category}-${tpl.title}`}
-                                    type="button"
-                                    onClick={() => addDraftStep(tpl.title, true)}
-                                    className="w-full text-left px-3 py-1.5 hover:bg-[#FAF7F2] rounded-xl flex items-center justify-between text-xs"
-                                  >
-                                    <span>{tpl.title}</span>
-                                    <span className="text-[11px] text-[#8A7F70]">{tpl.category}</span>
-                                  </button>
-                                ))}
-                              </div>
-                            )}
-
-                            {trimmedQuery && !hasExactMatch && (
-                              <div className="pt-2 border-t border-[#EFE8DC] px-2 pb-1 flex flex-wrap items-center justify-between gap-2 bg-[#FAF7F2] rounded-xl">
-                                <span className="text-xs text-[#5C5449]">
-                                  Новый этап: <strong>«{trimmedQuery}»</strong>
-                                </span>
-                                <div className="flex gap-2">
-                                  <button
-                                    type="button"
-                                    onClick={() => addDraftStep(trimmedQuery, false)}
-                                    className="px-2.5 py-1 rounded-lg bg-[#EFE8DC] text-xs font-semibold text-[#2D2A26]"
-                                  >
-                                    Только в проект
-                                  </button>
-                                  <button
-                                    type="button"
-                                    onClick={async () => {
-                                      await saveNewTemplateToSharedDb(newProjCategory, trimmedQuery);
-                                      addDraftStep(trimmedQuery, false);
-                                    }}
-                                    className="px-2.5 py-1 rounded-lg bg-[#5B7065] text-white text-xs font-semibold"
-                                  >
-                                    Сохранить в общую базу и добавить
-                                  </button>
-                                </div>
-                              </div>
-                            )}
-                          </div>
-                        )}
+                        <StepPickerInput
+                          category={newProjCategory}
+                          stepTemplates={stepTemplates}
+                          onSelectStep={(title, fromTpl) => addDraftStep(title, fromTpl)}
+                          onSaveNewTemplate={saveNewTemplateToSharedDb}
+                        />
                       </div>
 
-                      {/* СПИСОК ЭТАПОВ ЧЕРНОВИКА ПРОЕКТА */}
                       {draftSteps.length > 0 && (
                         <div className="bg-[#FAF7F2] p-3.5 rounded-2xl border border-[#EFE8DC] space-y-2">
                           <p className="text-xs font-bold text-[#5C5449]">
@@ -1231,7 +1835,7 @@
                         return (
                           <div
                             key={p.id}
-                            className="bg-white rounded-3xl border border-[#E8E0D4] overflow-hidden shadow-sm p-5 space-y-4"
+                            className="bg-white rounded-3xl border border-[#E8E0D4] shadow-sm p-5 space-y-4"
                           >
                             <div className="flex items-center justify-between gap-2">
                               <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-[#2D2A26] text-white">
@@ -1252,8 +1856,7 @@
                               />
                             </div>
 
-                            {/* УПРАВЛЕНИЕ ЭТАПАМИ ВНУТРИ ПРОЕКТА */}
-                            <div className="space-y-2 bg-[#FAF7F2] p-3.5 rounded-2xl border border-[#EFE8DC]">
+                            <div className="space-y-2.5 bg-[#FAF7F2] p-3.5 rounded-2xl border border-[#EFE8DC]">
                               {steps.length === 0 ? (
                                 <p className="text-xs text-[#7A6F61]">Этапы пока не добавлены.</p>
                               ) : (
@@ -1336,6 +1939,22 @@
                                   );
                                 })
                               )}
+
+                              <div className="pt-1.5 border-t border-[#E6DDD0]">
+                                <StepPickerInput
+                                  category={
+                                    CRAFT_CATEGORIES.includes(p.type)
+                                      ? p.type
+                                      : CRAFT_CATEGORIES[0]
+                                  }
+                                  stepTemplates={stepTemplates}
+                                  placeholder="Добавить новый этап в этот проект..."
+                                  onSelectStep={(title, fromTpl) =>
+                                    addStepToExistingProject(p, title, fromTpl)
+                                  }
+                                  onSaveNewTemplate={saveNewTemplateToSharedDb}
+                                />
+                              </div>
                             </div>
                           </div>
                         );
@@ -1535,30 +2154,36 @@
                     </button>
                   </form>
 
-                  {shoppingList.map((item) => (
-                    <div
-                      key={item.id}
-                      onClick={() =>
-                        setShoppingList((prev) =>
-                          prev.map((i) =>
-                            i.id === item.id ? { ...i, bought: !i.bought } : i
-                          )
-                        )
-                      }
-                      className="bg-white p-4 rounded-2xl border border-[#E8E0D4] flex items-center justify-between cursor-pointer"
-                    >
-                      <div>
-                        <p
-                          className={`font-bold text-sm ${
-                            item.bought ? 'line-through text-[#8A7F70]' : ''
-                          }`}
-                        >
-                          {item.bought ? '✅' : '⬜'} {item.name}
-                        </p>
-                        <p className="text-xs text-[#7A6F61]">{item.reason}</p>
-                      </div>
+                  {shoppingList.length === 0 ? (
+                    <div className="bg-white rounded-3xl border border-[#E8E0D4] p-8 text-center text-xs text-[#7A6F61]">
+                      Список покупок пока пуст.
                     </div>
-                  ))}
+                  ) : (
+                    shoppingList.map((item) => (
+                      <div
+                        key={item.id}
+                        onClick={() =>
+                          setShoppingList((prev) =>
+                            prev.map((i) =>
+                              i.id === item.id ? { ...i, bought: !i.bought } : i
+                            )
+                          )
+                        }
+                        className="bg-white p-4 rounded-2xl border border-[#E8E0D4] flex items-center justify-between cursor-pointer"
+                      >
+                        <div>
+                          <p
+                            className={`font-bold text-sm ${
+                              item.bought ? 'line-through text-[#8A7F70]' : ''
+                            }`}
+                          >
+                            {item.bought ? '✅' : '⬜'} {item.name}
+                          </p>
+                          <p className="text-xs text-[#7A6F61]">{item.reason}</p>
+                        </div>
+                      </div>
+                    ))
+                  )}
                 </div>
               )}
             </main>
