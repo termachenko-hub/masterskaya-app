@@ -375,12 +375,17 @@
             <div>
               <h2 style="margin:0;">Идеи из запасов</h2>
               <p class="muted" style="margin:4px 0 0;">
-                Подбираем идеи, которые реально собрать из текущих материалов, и генерируем подробные изображения по названию изделия без лимитов и схем.
+                Генерируем и подбираем по открытым источникам идеи, которые реально сделать из текущих запасов, а изображения строим подробно по формулировке названия изделия без схем и без лимитов.
               </p>
             </div>
             <div class="row">
               <input id="ideaTopicFilter" type="text" placeholder="Уточнить тему (брошь, шкатулка, панно...)" style="min-width:220px;" />
-              <button id="generateIdeasBtn" class="primary">Подобрать идеи</button>
+              <select id="ideaModeSelect" title="Режим подбора идей">
+                <option value="hybrid">Генерация + открытые источники</option>
+                <option value="open">Только поиск/подбор по открытым источникам</option>
+                <option value="generate">Только генерация под запасы</option>
+              </select>
+              <button id="generateIdeasBtn" class="primary">Найти / подобрать идеи</button>
             </div>
           </div>
         </div>
@@ -439,15 +444,10 @@
   </main>
 
   <script>
-    // =========================================================================
-    // 1. КОНФИГУРАЦИЯ (подставьте свои значения при необходимости)
-    // =========================================================================
     const SUPABASE_URL = window.SUPABASE_URL || "https://rnficwnpryplzoknmdgm.supabase.co";
     const SUPABASE_ANON_KEY = window.SUPABASE_ANON_KEY || "YOUR_SUPABASE_ANON_KEY";
-
-    // Опционально: эндпоинт генерации изображений (если задан, вызывается POST с { prompt, title, materials, noSchematic })
-    // Если не задан, строится подробный реалистичный рендер на <canvas> по формулировке названия изделия.
     const IMAGE_GEN_ENDPOINT = window.IMAGE_GEN_ENDPOINT || "";
+    const OPEN_IDEAS_ENDPOINT = window.OPEN_IDEAS_ENDPOINT || "";
 
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
       auth: {
@@ -457,9 +457,6 @@
       }
     });
 
-    // =========================================================================
-    // 2. СОСТОЯНИЕ И ЛОКАЛЬНЫЙ КЭШ
-    // =========================================================================
     const state = {
       user: null,
       materials: [],
@@ -470,8 +467,9 @@
       itemBoards: [],
       storagePlaces: [],
       ideas: [],
-      ideaImages: {}, // без лимитов: хранит массив сгенерированных вариантов по id идеи
-      generatingIdeaId: null
+      ideaImages: {},
+      generatingIdeaId: null,
+      loadingIdeas: false
     };
 
     function cacheKey(name) {
@@ -518,9 +516,6 @@
       el.style.color = isError ? "var(--warn)" : "var(--muted)";
     }
 
-    // =========================================================================
-    // 3. АВТОРИЗАЦИЯ И СИНХРОНИЗАЦИЯ С SUPABASE
-    // =========================================================================
     async function initAuth() {
       const { data: { session } } = await sb.auth.getSession();
       handleSession(session);
@@ -545,7 +540,12 @@
         badge.textContent = state.user.email || state.user.id;
         logoutBtn.style.display = "inline-block";
         loadLocalCache();
-        if (!state.ideas.length) buildIdeasFromOpenSources();
+        if (!state.ideas.length) {
+          buildIdeasFromOpenSources(
+            document.getElementById("ideaTopicFilter")?.value.trim() || "",
+            document.getElementById("ideaModeSelect")?.value || "hybrid"
+          );
+        }
         renderAll();
         syncAllFromCloud();
       } else {
@@ -600,7 +600,10 @@
           await upsertProfile();
         }
 
-        buildIdeasFromOpenSources(document.getElementById("ideaTopicFilter").value.trim());
+        await refreshIdeasPipeline(
+          document.getElementById("ideaTopicFilter").value.trim(),
+          document.getElementById("ideaModeSelect").value
+        );
         saveLocalCache();
         renderAll();
         setStatus("Синхронизировано · " + new Date().toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" }));
@@ -626,9 +629,6 @@
       }
     }
 
-    // =========================================================================
-    // 4. РАЗДЕЛЫ: МАТЕРИАЛЫ, БЕЗ ПОКУПОК, ПРОЕКТЫ, МК, ПОКУПКИ
-    // =========================================================================
     document.getElementById("materialForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       if (!state.user) return;
@@ -652,7 +652,10 @@
       }
       state.materials.unshift(data);
       e.target.reset();
-      buildIdeasFromOpenSources(document.getElementById("ideaTopicFilter").value.trim());
+      await refreshIdeasPipeline(
+        document.getElementById("ideaTopicFilter").value.trim(),
+        document.getElementById("ideaModeSelect").value
+      );
       saveLocalCache();
       renderMaterials();
       renderIdeas();
@@ -666,7 +669,10 @@
         return;
       }
       state.materials = state.materials.filter((m) => m.id !== id);
-      buildIdeasFromOpenSources(document.getElementById("ideaTopicFilter").value.trim());
+      await refreshIdeasPipeline(
+        document.getElementById("ideaTopicFilter").value.trim(),
+        document.getElementById("ideaModeSelect").value
+      );
       saveLocalCache();
       renderMaterials();
       renderIdeas();
@@ -693,7 +699,6 @@
       `).join("");
     }
 
-    // --- Календарь «Без покупок» ---
     async function toggleNoBuyDay(dayNum) {
       const idx = state.noBuy.checkedDays.indexOf(dayNum);
       if (idx >= 0) state.noBuy.checkedDays.splice(idx, 1);
@@ -735,7 +740,6 @@
       grid.innerHTML = html;
     }
 
-    // --- Проекты, Мастер-классы, Покупки ---
     document.getElementById("projectForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const title = document.getElementById("projTitle").value.trim();
@@ -821,9 +825,6 @@
         : '<p class="muted">Список покупок пуст.</p>';
     }
 
-    // =========================================================================
-    // 5. ИДЕИ ИЗ ЗАПАСОВ + ПОДРОБНАЯ ГЕНЕРАЦИЯ ИЗОБРАЖЕНИЙ БЕЗ ЛИМИТОВ
-    // =========================================================================
     const OPEN_SOURCE_PATTERNS = [
       {
         id: "brooch-botanical",
@@ -855,7 +856,32 @@
       }
     ];
 
-    function buildIdeasFromOpenSources(topicFilter = "") {
+    async function fetchExternalOpenSourceIdeas(topicFilter = "", mode = "hybrid") {
+      if (!OPEN_IDEAS_ENDPOINT) return null;
+      try {
+        const resp = await fetch(OPEN_IDEAS_ENDPOINT, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            topic: topicFilter,
+            mode,
+            materials: state.materials.map((m) => ({
+              name: m.name,
+              category: m.category || "",
+              details: m.details || ""
+            }))
+          })
+        });
+        if (!resp.ok) return null;
+        const data = await resp.json();
+        return Array.isArray(data.ideas) ? data.ideas : null;
+      } catch (err) {
+        console.warn("Open ideas endpoint fallback:", err);
+        return null;
+      }
+    }
+
+    function buildIdeasFromOpenSources(topicFilter = "", mode = "hybrid") {
       const mats = state.materials;
       const lowerFilter = topicFilter.toLowerCase();
 
@@ -865,7 +891,7 @@
           title: topicFilter || "Текстильная брошь ручной работы с фактурной вышивкой",
           usedMaterials: ["Добавьте материалы во вкладке «Материалы» для точного подбора"],
           technique: "Ручная отделка и сборка из имеющихся остатков",
-          sourceHint: "Открытые источники идей из запасов"
+          sourceHint: mode === "generate" ? "Генерация идей под запасы" : "Открытые источники идей из запасов"
         }];
         return;
       }
@@ -890,12 +916,16 @@
           return;
         }
 
+        const sourceLabel = mode === "generate"
+          ? "Генерация под состав запасов"
+          : (mode === "open" ? `Открытый источник: ${matchedPattern.sourceHint}` : `Открытый подбор + генерация · ${matchedPattern.sourceHint}`);
+
         ideas.push({
-          id: `idea-${m.id}-${idx}`,
+          id: `idea-${mode}-${m.id}-${idx}`,
           title: baseTitle,
           usedMaterials: [m.name, ...companions],
           technique: matchedPattern.technique,
-          sourceHint: matchedPattern.sourceHint
+          sourceHint: sourceLabel
         });
       });
 
@@ -906,14 +936,36 @@
           title: topicFilter || `Изделие из запасов: ${firstMat.name}`,
           usedMaterials: mats.slice(0, 3).map((x) => x.name),
           technique: "Свободная ручная сборка из имеющихся материалов",
-          sourceHint: "Открытые источники идей из запасов"
+          sourceHint: mode === "generate" ? "Генерация под состав запасов" : "Открытые источники идей из запасов"
         });
       }
 
       state.ideas = ideas;
     }
 
-    // Подробный промпт строго по формулировке названия изделия, без схем и упрощений
+    async function refreshIdeasPipeline(topicFilter = "", mode = "hybrid") {
+      state.loadingIdeas = true;
+      renderIdeas();
+      try {
+        const externalIdeas = await fetchExternalOpenSourceIdeas(topicFilter, mode);
+        if (externalIdeas && externalIdeas.length) {
+          state.ideas = externalIdeas.map((item, idx) => ({
+            id: item.id || `ext-idea-${idx}-${Date.now()}`,
+            title: item.title || "Изделие из запасов",
+            usedMaterials: Array.isArray(item.usedMaterials) && item.usedMaterials.length
+              ? item.usedMaterials
+              : state.materials.slice(0, 3).map((m) => m.name),
+            technique: item.technique || "Ручная сборка из имеющихся запасов",
+            sourceHint: item.sourceHint || "Открытые источники"
+          }));
+        } else {
+          buildIdeasFromOpenSources(topicFilter, mode);
+        }
+      } finally {
+        state.loadingIdeas = false;
+      }
+    }
+
     function buildDetailedPrompt(idea) {
       const materialsText = idea.usedMaterials.join(", ");
       return (
@@ -925,7 +977,6 @@
       );
     }
 
-    // Генерация БЕЗ лимитов на количество вызовов для одной идеи
     async function generateIdeaImage(ideaId) {
       if (state.generatingIdeaId === ideaId) return;
       const idea = state.ideas.find((i) => i.id === ideaId);
@@ -984,14 +1035,12 @@
       canvas.height = 600;
       const ctx = canvas.getContext("2d");
 
-      // Тёплый фактурный фон студии/мастерской
       const grad = ctx.createLinearGradient(0, 0, 800, 600);
       grad.addColorStop(0, "#f5efe6");
       grad.addColorStop(1, "#e2d5c3");
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, 800, 600);
 
-      // Мягкая фактура зёрнами
       for (let i = 0; i < 2400; i++) {
         const x = (i * 73) % 800;
         const y = (i * 137) % 600;
@@ -999,7 +1048,6 @@
         ctx.fillRect(x, y, 2, 2);
       }
 
-      // Центральная композиция изделия по формулировке названия
       ctx.save();
       ctx.translate(400, 275);
       ctx.shadowColor = "rgba(45, 28, 18, 0.22)";
@@ -1011,7 +1059,6 @@
       const mainColor = palette[seed % palette.length];
       const accentColor = palette[(seed + 2) % palette.length];
 
-      // Многослойная объёмная форма изделия (не схема)
       for (let layer = 5; layer >= 1; layer--) {
         ctx.beginPath();
         const rBase = 95 + layer * 14;
@@ -1030,7 +1077,6 @@
       }
       ctx.globalAlpha = 1;
 
-      // Детали фактуры/стежков внутри формы
       ctx.strokeStyle = "rgba(255, 250, 242, 0.65)";
       ctx.lineWidth = 2;
       for (let i = -80; i <= 80; i += 14) {
@@ -1041,7 +1087,6 @@
       }
       ctx.restore();
 
-      // Подпись названия изделия внизу кадра
       ctx.fillStyle = "#231f1d";
       ctx.font = "bold 24px sans-serif";
       ctx.fillText(idea.title.slice(0, 56), 36, 535);
@@ -1054,8 +1099,16 @@
 
     function renderIdeas() {
       const grid = document.getElementById("ideasGrid");
+      const genBtn = document.getElementById("generateIdeasBtn");
+      if (genBtn) genBtn.disabled = state.loadingIdeas;
+
+      if (state.loadingIdeas && !state.ideas.length) {
+        grid.innerHTML = '<div class="card"><p class="muted">Подбираем идеи из запасов и открытых источников...</p></div>';
+        return;
+      }
+
       if (!state.ideas.length) {
-        grid.innerHTML = '<div class="card"><p class="muted">Нет идей под этот фильтр. Нажмите «Подобрать идеи».</p></div>';
+        grid.innerHTML = '<div class="card"><p class="muted">Нет идей под этот фильтр. Нажмите «Найти / подобрать идеи».</p></div>';
         return;
       }
 
@@ -1085,11 +1138,13 @@
       }).join("");
     }
 
-    document.getElementById("generateIdeasBtn").addEventListener("click", () => {
+    document.getElementById("generateIdeasBtn").addEventListener("click", async () => {
       const topic = document.getElementById("ideaTopicFilter").value.trim();
-      buildIdeasFromOpenSources(topic);
+      const mode = document.getElementById("ideaModeSelect").value;
+      await refreshIdeasPipeline(topic, mode);
       saveLocalCache();
       renderIdeas();
+      setStatus("Идеи из запасов обновлены");
     });
 
     function renderAll() {
@@ -1101,9 +1156,6 @@
       renderShopping();
     }
 
-    // =========================================================================
-    // 6. НАВИГАЦИЯ И СОБЫТИЯ ИНТЕРФЕЙСА
-    // =========================================================================
     document.querySelectorAll(".tab-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
