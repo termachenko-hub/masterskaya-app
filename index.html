@@ -10,7 +10,8 @@
         VITE_SUPABASE_URL: "https://rnficwnpryplzoknmdgm.supabase.co",
         VITE_SUPABASE_ANON_KEY: "sb_publishable_B-naKGyL6opGPIj9u6juag_2QzmHw3W",
         IMAGE_GEN_ENDPOINT: "",
-        OPEN_IDEAS_ENDPOINT: ""
+        OPEN_IDEAS_ENDPOINT: "",
+        ALLOWED_PROJECT_TYPES: null
       };
     </script>
 
@@ -56,6 +57,9 @@
       const SUPABASE_ANON_KEY = window.__ENV__?.VITE_SUPABASE_ANON_KEY || '';
       const IMAGE_GEN_ENDPOINT = window.__ENV__?.IMAGE_GEN_ENDPOINT || '';
       const OPEN_IDEAS_ENDPOINT = window.__ENV__?.OPEN_IDEAS_ENDPOINT || '';
+      const ALLOWED_PROJECT_TYPES = Array.isArray(window.__ENV__?.ALLOWED_PROJECT_TYPES)
+        ? window.__ENV__?.ALLOWED_PROJECT_TYPES
+        : null;
 
       const isSupabaseConfigured = Boolean(
         SUPABASE_URL &&
@@ -285,6 +289,16 @@
         'Вязание (спицы / крючок)',
         'Декор интерьера, роспись и декупаж'
       ];
+
+      const normalizeProjectTypeForDb = (categoryValue) => {
+        if (!ALLOWED_PROJECT_TYPES || ALLOWED_PROJECT_TYPES.length === 0) {
+          return categoryValue;
+        }
+        if (ALLOWED_PROJECT_TYPES.includes(categoryValue)) {
+          return categoryValue;
+        }
+        return ALLOWED_PROJECT_TYPES[0];
+      };
 
       const DEFAULT_STEP_TEMPLATES = [
         { category: 'Реставрация и переделка мебели', title: 'Оценить состояние', usage_count: 100 },
@@ -1243,7 +1257,7 @@
               .from('projects')
               .update({
                 title: updatedProject.title,
-                type: updatedProject.type,
+                type: normalizeProjectTypeForDb(updatedProject.type),
                 status: updatedProject.status,
                 goal: updatedProject.goal,
                 steps: updatedProject.steps
@@ -1482,10 +1496,11 @@
                 category: newProjCategory
               });
 
+            const dbType = normalizeProjectTypeForDb(newProjCategory);
             const payload = {
               user_id: session?.user?.id,
               title: titleClean,
-              type: newProjCategory,
+              type: dbType,
               status: newProjStatus,
               goal: newProjGoal.trim(),
               material_ids: [],
