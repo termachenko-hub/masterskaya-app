@@ -31,7 +31,7 @@
         color: #2d2a26;
       }
       button {
-        transition: transform 110ms ease, background-color 150ms ease, opacity 150ms ease;
+        transition: transform 90ms ease, background-color 120ms ease, opacity 120ms ease;
       }
       button:active:not(:disabled) {
         transform: scale(0.96);
@@ -44,9 +44,6 @@
     <script type="text/babel">
       const { useState, useEffect, useRef } = React;
 
-      // ========================================================================
-      // ИНИЦИАЛИЗАЦИЯ SUPABASE
-      // ========================================================================
       const SUPABASE_URL = window.__ENV__?.VITE_SUPABASE_URL || '';
       const SUPABASE_ANON_KEY = window.__ENV__?.VITE_SUPABASE_ANON_KEY || '';
       const isSupabaseConfigured = Boolean(
@@ -67,9 +64,6 @@
             })
           : null;
 
-      // ========================================================================
-      // МУЛЬТЯШНЫЕ ПУШИСТИКИ С ПРЕДМЕТАМИ РУКОДЕЛИЯ (БЕЗ ПОДПИСЕЙ)
-      // ========================================================================
       const createFluffyAvatarUrl = (petId) => {
         const pets = {
           cat_yarn: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" rx="100" fill="#FDEBD8"/><polygon points="48,86 60,34 90,68" fill="#E88D4F"/><polygon points="152,86 140,34 110,68" fill="#E88D4F"/><circle cx="100" cy="102" r="52" fill="#F29E5E"/><ellipse cx="100" cy="115" rx="31" ry="23" fill="#FFF7EE"/><circle cx="81" cy="96" r="6.5" fill="#2D2A26"/><circle cx="119" cy="96" r="6.5" fill="#2D2A26"/><circle cx="83" cy="94" r="2.2" fill="#FFFFFF"/><circle cx="121" cy="94" r="2.2" fill="#FFFFFF"/><polygon points="94,107 106,107 100,113" fill="#E06D6D"/><path d="M91 117 Q100 124 109 117" fill="none" stroke="#2D2A26" stroke-width="2.8" stroke-linecap="round"/><circle cx="144" cy="154" r="22" fill="#C85A32"/><path d="M126 148 Q144 138 162 150 M128 160 Q146 150 160 164 M136 134 Q146 152 142 174" fill="none" stroke="#FDEBD8" stroke-width="2.4" stroke-linecap="round"/></svg>`,
@@ -96,9 +90,6 @@
         return FLUFFY_AVATARS[sum % FLUFFY_AVATARS.length].url;
       };
 
-      // ========================================================================
-      // АНАЛИЗ МАТЕРИАЛА, АВТООПРЕДЕЛЕНИЕ И ПЕРСОНАЛИЗИРОВАННАЯ ОБЛОЖКА
-      // ========================================================================
       const resolveAccentFromColorText = (colorText = '', fallback = '#C85A32') => {
         const c = (colorText || '').toLowerCase();
         if (c.includes('зел') || c.includes('шалф') || c.includes('олив') || c.includes('изум') || c.includes('эвкал')) return '#4E6E5D';
@@ -162,7 +153,6 @@
             break;
           }
         }
-
         return { category, unit, color };
       };
 
@@ -203,9 +193,6 @@
         return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
       };
 
-      // ========================================================================
-      // АНАЛИЗ ССЫЛКИ НА МАСТЕР-КЛАСС И ГЕНЕРАЦИЯ ПРЕВЬЮ СТРАНИЦ
-      // ========================================================================
       const extractYoutubeId = (url = '') => {
         const match = url.match(
           /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/
@@ -215,9 +202,7 @@
 
       const buildMasterclassPreview = ({ title = '', author = '', url = '' }) => {
         const ytId = extractYoutubeId(url);
-        if (ytId) {
-          return `https://img.youtube.com/vi/${ytId}/hqdefault.jpg`;
-        }
+        if (ytId) return `https://img.youtube.com/vi/${ytId}/hqdefault.jpg`;
 
         let domain = 'Мастер-класс';
         let bg = '#F4EFE6';
@@ -250,9 +235,6 @@
         return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
       };
 
-      // ========================================================================
-      // БАЗОВЫЕ ШАБЛОНЫ ЭТАПОВ И НАПРАВЛЕНИЯ
-      // ========================================================================
       const CRAFT_CATEGORIES = [
         'Реставрация и переделка мебели',
         'Вышивка и создание брошей / украшений',
@@ -272,12 +254,10 @@
         { category: 'Реставрация и переделка мебели', title: 'Затонировать', usage_count: 93 },
         { category: 'Реставрация и переделка мебели', title: 'Нанести финишную защиту', usage_count: 92 },
         { category: 'Реставрация и переделка мебели', title: 'Собрать', usage_count: 91 },
-
         { category: 'Вышивка и создание брошей / украшений', title: 'Подготовить основу', usage_count: 100 },
         { category: 'Вышивка и создание брошей / украшений', title: 'Выполнить основную вышивку', usage_count: 99 },
         { category: 'Вышивка и создание брошей / украшений', title: 'Закрепить застёжку', usage_count: 98 },
         { category: 'Вышивка и создание брошей / украшений', title: 'Обработать край', usage_count: 97 },
-
         { category: 'Шитьё и текстильные изделия', title: 'Подготовить выкройку и рассчитать расход', usage_count: 100 },
         { category: 'Шитьё и текстильные изделия', title: 'Декатировать ткань', usage_count: 99 },
         { category: 'Шитьё и текстильные изделия', title: 'Раскроить детали', usage_count: 98 },
@@ -286,14 +266,12 @@
         { category: 'Шитьё и текстильные изделия', title: 'Выполнить чистовую сборку', usage_count: 95 },
         { category: 'Шитьё и текстильные изделия', title: 'Провести ВТО', usage_count: 94 },
         { category: 'Шитьё и текстильные изделия', title: 'Установить фурнитуру', usage_count: 93 },
-
         { category: 'Вязание (спицы / крючок)', title: 'Связать образец и рассчитать плотность', usage_count: 100 },
         { category: 'Вязание (спицы / крючок)', title: 'Набрать петли', usage_count: 99 },
         { category: 'Вязание (спицы / крючок)', title: 'Связать основное полотно', usage_count: 98 },
         { category: 'Вязание (спицы / крючок)', title: 'Выполнить прибавки и убавки', usage_count: 97 },
         { category: 'Вязание (спицы / крючок)', title: 'Собрать изделие и закрыть петли', usage_count: 96 },
         { category: 'Вязание (спицы / крючок)', title: 'Провести ВТО', usage_count: 95 },
-
         { category: 'Декор интерьера, роспись и декупаж', title: 'Подготовить поверхность', usage_count: 100 },
         { category: 'Декор интерьера, роспись и декупаж', title: 'Нанести базовый слой', usage_count: 99 },
         { category: 'Декор интерьера, роспись и декупаж', title: 'Задекорировать', usage_count: 98 },
@@ -332,21 +310,11 @@
       };
 
       const getEncouragementPhrase = (daysCount) => {
-        if (daysCount === 0) {
-          return 'Отметьте первый день без покупок — полочка запасов уже ждёт!';
-        }
-        if (daysCount === 7) {
-          return '7 дней без покупок! Молодец, дорогой хомячок! Запасы в безопасности!';
-        }
-        if (daysCount === 14) {
-          return '14 дней без покупок! Хомячьи закрома пущены в дело с умом!';
-        }
-        if (daysCount === 21) {
-          return '21 день без покупок! Настоящий марафон бережного творчества!';
-        }
-        if (daysCount === 30) {
-          return '30 дней без покупок! Легенда мастерской и гроза лишних корзин!';
-        }
+        if (daysCount === 0) return 'Отметьте первый день без покупок — полочка запасов уже ждёт!';
+        if (daysCount === 7) return '7 дней без покупок! Молодец, дорогой хомячок! Запасы в безопасности!';
+        if (daysCount === 14) return '14 дней без покупок! Хомячьи закрома пущены в дело с умом!';
+        if (daysCount === 21) return '21 день без покупок! Настоящий марафон бережного творчества!';
+        if (daysCount === 30) return '30 дней без покупок! Легенда мастерской и гроза лишних корзин!';
         const phrases = [
           `${daysCount} дн. без покупок! Отличный темп — творим из того, что уже есть!`,
           `${daysCount} дн. без покупок! Хомячок доволен: ни один моток не остался без дела!`,
@@ -356,10 +324,7 @@
         return phrases[daysCount % phrases.length];
       };
 
-      // ========================================================================
-      // СЖАТИЕ ФОТОГРАФИЙ ПЕРЕД ОТПРАВКОЙ В ОБЛАКО И ИИ-СКАНЕР
-      // ========================================================================
-      const compressImageFile = (file, maxDimension = 1000) =>
+      const compressImageFile = (file, maxDimension = 850) =>
         new Promise((resolve, reject) => {
           const reader = new FileReader();
           reader.onload = (event) => {
@@ -380,7 +345,7 @@
               canvas.height = height;
               const ctx = canvas.getContext('2d');
               ctx.drawImage(img, 0, 0, width, height);
-              const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+              const dataUrl = canvas.toDataURL('image/jpeg', 0.8);
               canvas.toBlob(
                 (blob) => {
                   resolve({
@@ -391,7 +356,7 @@
                   });
                 },
                 'image/jpeg',
-                0.82
+                0.8
               );
             };
             img.onerror = reject;
@@ -401,9 +366,6 @@
           reader.readAsDataURL(file);
         });
 
-      // ========================================================================
-      // ЭКРАН ВХОДА, РЕГИСТРАЦИИ И ВОССТАНОВЛЕНИЯ ПАРОЛЯ
-      // ========================================================================
       function AuthScreen({ recoveryMode = false, onRecoveryDone }) {
         const [isRegister, setIsRegister] = useState(false);
         const [email, setEmail] = useState('');
@@ -440,10 +402,7 @@
         const handleResetPassword = async () => {
           if (loading) return;
           if (!email.trim()) {
-            setMsg({
-              type: 'err',
-              text: 'Укажите адрес электронной почты для отправки ссылки восстановления.'
-            });
+            setMsg({ type: 'err', text: 'Укажите email для отправки ссылки восстановления.' });
             return;
           }
           setLoading(true);
@@ -453,12 +412,9 @@
               redirectTo: window.location.origin
             });
             if (error) throw error;
-            setMsg({
-              type: 'ok',
-              text: 'Письмо для сброса пароля отправлено. Проверьте почту и перейдите по ссылке.'
-            });
+            setMsg({ type: 'ok', text: 'Письмо отправлено. Проверьте почту.' });
           } catch (err) {
-            setMsg({ type: 'err', text: err.message || 'Не удалось отправить письмо' });
+            setMsg({ type: 'err', text: err.message || 'Ошибка отправки' });
           } finally {
             setLoading(false);
           }
@@ -495,7 +451,6 @@
                   </div>
                   <h1 className="text-xl font-bold text-[#2D2A26]">Новый пароль</h1>
                 </div>
-
                 <form onSubmit={handleUpdateNewPassword} className="space-y-4">
                   <div>
                     <label className="block text-xs font-semibold text-[#5C5449] mb-1">
@@ -520,7 +475,6 @@
                       </button>
                     </div>
                   </div>
-
                   {msg && (
                     <div
                       className={`p-3 rounded-xl text-xs font-medium ${
@@ -532,11 +486,10 @@
                       {msg.text}
                     </div>
                   )}
-
                   <button
                     type="submit"
                     disabled={loading}
-                    className="w-full py-3 rounded-xl bg-[#C85A32] hover:bg-[#B24C27] disabled:opacity-50 text-white text-sm font-bold shadow-sm transition"
+                    className="w-full py-3 rounded-xl bg-[#C85A32] hover:bg-[#B24C27] disabled:opacity-50 text-white text-sm font-bold shadow-sm"
                   >
                     {loading ? 'Сохранение...' : 'Сохранить пароль'}
                   </button>
@@ -650,7 +603,7 @@
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full py-3 rounded-xl bg-[#C85A32] hover:bg-[#B24C27] disabled:opacity-50 text-white text-sm font-bold shadow-sm transition"
+                  className="w-full py-3 rounded-xl bg-[#C85A32] hover:bg-[#B24C27] disabled:opacity-50 text-white text-sm font-bold shadow-sm"
                 >
                   {loading ? 'Выполняется...' : isRegister ? 'Зарегистрироваться' : 'Войти'}
                 </button>
@@ -660,9 +613,6 @@
         );
       }
 
-      // ========================================================================
-      // КОМПОНЕНТ УМНОГО ПОИСКА И ДОБАВЛЕНИЯ ЭТАПА
-      // ========================================================================
       function StepPickerInput({
         category,
         stepTemplates,
@@ -708,9 +658,7 @@
                 onKeyDown={(e) => {
                   if (e.key === 'Enter') {
                     e.preventDefault();
-                    if (normalized) {
-                      handlePick(normalized, hasExactMatch);
-                    }
+                    if (normalized) handlePick(normalized, hasExactMatch);
                   }
                 }}
                 placeholder={placeholder}
@@ -795,8 +743,8 @@
                       </button>
                       <button
                         type="button"
-                        onClick={async () => {
-                          await onSaveNewTemplate(category, normalized);
+                        onClick={() => {
+                          onSaveNewTemplate(category, normalized);
                           handlePick(normalized, false);
                         }}
                         className="px-2.5 py-1 rounded-lg bg-[#5B7065] text-white text-xs font-semibold"
@@ -812,9 +760,6 @@
         );
       }
 
-      // ========================================================================
-      // ОСНОВНОЕ ПРИЛОЖЕНИЕ «МАСТЕРСКАЯ»
-      // ========================================================================
       function App() {
         const [session, setSession] = useState(null);
         const [authLoading, setAuthLoading] = useState(isSupabaseConfigured);
@@ -829,22 +774,21 @@
         const [isSavingAction, setIsSavingAction] = useState(false);
         const saveLockRef = useRef(false);
 
-        const runOnce = async (fn) => {
+        const runOnce = (fn) => {
           if (saveLockRef.current) return;
           saveLockRef.current = true;
           setIsSavingAction(true);
-          try {
-            await fn();
-          } finally {
-            saveLockRef.current = false;
-            setIsSavingAction(false);
-          }
+          Promise.resolve()
+            .then(fn)
+            .catch((e) => console.error(e))
+            .finally(() => {
+              saveLockRef.current = false;
+              setIsSavingAction(false);
+            });
         };
 
         const openTabFromCurrent = (targetTab) => {
-          if (activeTab !== targetTab) {
-            setReturnTabAfterSave(activeTab);
-          }
+          if (activeTab !== targetTab) setReturnTabAfterSave(activeTab);
           setActiveTab(targetTab);
         };
 
@@ -927,6 +871,8 @@
           localProfile
         ]);
 
+        const loadedForUserRef = useRef(null);
+
         useEffect(() => {
           if (!supabase) {
             loadLocalUserState(null);
@@ -938,7 +884,8 @@
             if (!mounted) return;
             setSession(s);
             setAuthLoading(false);
-            if (s?.user) {
+            if (s?.user && loadedForUserRef.current !== s.user.id) {
+              loadedForUserRef.current = s.user.id;
               loadLocalUserState(s.user.id);
               fetchCloudData(s.user);
             }
@@ -948,43 +895,23 @@
             data: { subscription }
           } = supabase.auth.onAuthStateChange((ev, s) => {
             if (!mounted) return;
-            if (ev === 'PASSWORD_RECOVERY') {
-              setIsPasswordRecovery(true);
-            }
-            setSession((prev) => {
-              const prevId = prev?.user?.id || null;
-              const nextId = s?.user?.id || null;
-              if (prevId !== nextId && s?.user) {
-                loadLocalUserState(s.user.id);
-                fetchCloudData(s.user);
-              }
-              return s;
-            });
+            if (ev === 'PASSWORD_RECOVERY') setIsPasswordRecovery(true);
+            setSession(s);
             setAuthLoading(false);
-          });
-
-          const handleVisibilitySync = () => {
-            if (document.visibilityState === 'visible') {
-              supabase.auth.getSession().then(({ data: { session: freshSession } }) => {
-                if (freshSession?.user) {
-                  fetchCloudData(freshSession.user);
-                }
-              });
+            if (s?.user && loadedForUserRef.current !== s.user.id) {
+              loadedForUserRef.current = s.user.id;
+              loadLocalUserState(s.user.id);
+              fetchCloudData(s.user);
             }
-          };
-          document.addEventListener('visibilitychange', handleVisibilitySync);
+          });
 
           return () => {
             mounted = false;
             subscription.unsubscribe();
-            document.removeEventListener('visibilitychange', handleVisibilitySync);
           };
         }, []);
 
-        // ====================================================================
-        // ПОЛНАЯ ЗАГРУЗКА И СИНХРОНИЗАЦИЯ ВСЕХ ТАБЛИЦ ИЗ SUPABASE
-        // ====================================================================
-        const fetchCloudData = async (user) => {
+        const fetchCloudData = async (user, notify = false) => {
           if (!supabase || !user || isSyncing) return;
           setIsSyncing(true);
           const userId = user.id;
@@ -996,52 +923,33 @@
               { data: mats },
               { data: projs },
               { data: tpls },
-              { data: mcs },
-              { data: shops }
+              { data: mcs, error: mcErr },
+              { data: shops, error: shopErr }
             ] = await Promise.all([
               supabase.from('user_profiles').select('*').eq('id', userId).maybeSingle(),
-              supabase
-                .from('materials')
-                .select('*')
-                .eq('user_id', userId)
-                .order('created_at', { ascending: false }),
-              supabase
-                .from('projects')
-                .select('*')
-                .eq('user_id', userId)
-                .order('created_at', { ascending: false }),
+              supabase.from('materials').select('*').eq('user_id', userId).order('created_at', { ascending: false }),
+              supabase.from('projects').select('*').eq('user_id', userId).order('created_at', { ascending: false }),
               supabase.from('step_templates').select('*').order('usage_count', { ascending: false }),
-              supabase
-                .from('user_masterclasses')
-                .select('*')
-                .eq('user_id', userId)
-                .order('created_at', { ascending: false }),
-              supabase
-                .from('shopping_items')
-                .select('*')
-                .eq('user_id', userId)
-                .order('created_at', { ascending: false })
+              supabase.from('user_masterclasses').select('*').eq('user_id', userId).order('created_at', { ascending: false }),
+              supabase.from('shopping_items').select('*').eq('user_id', userId).order('created_at', { ascending: false })
             ]);
+
+            if (mcErr || shopErr) {
+              showToast('Выполните SQL-скрипт в Supabase для новых таблиц');
+            }
 
             if (prof) {
               setUserProfile(prof);
-              const resolvedAvatar = prof.avatar_url || defaultAvatar;
               setLocalProfile((prev) => ({
                 ...prev,
                 display_name: prof.display_name || '',
                 bio: prof.bio || '',
                 favorite_category: prof.favorite_category || CRAFT_CATEGORIES[0],
-                avatar_url: resolvedAvatar
+                avatar_url: prof.avatar_url || defaultAvatar
               }));
-              if (prof.favorite_category) {
-                setNewProjCategory(prof.favorite_category);
-              }
-              if (Array.isArray(prof.item_boards)) {
-                setItemBoards(prof.item_boards);
-              }
-              if (Array.isArray(prof.storage_places)) {
-                setStoragePlaces(prof.storage_places);
-              }
+              if (prof.favorite_category) setNewProjCategory(prof.favorite_category);
+              if (Array.isArray(prof.item_boards)) setItemBoards(prof.item_boards);
+              if (Array.isArray(prof.storage_places)) setStoragePlaces(prof.storage_places);
               if (prof.no_buy_tracker && typeof prof.no_buy_tracker === 'object') {
                 setNoBuyTracker({
                   enabled: prof.no_buy_tracker.enabled ?? true,
@@ -1074,25 +982,26 @@
             }
 
             if (Array.isArray(mats)) {
-              const mappedMats = mats.map((m) => ({
-                id: m.id,
-                name: m.name,
-                category: m.category,
-                quantity: Number(m.quantity),
-                unit: m.unit,
-                location: m.location || '',
-                board: m.board || '',
-                color: m.color || '',
-                coverUrl: createPersonalizedMaterialCover({
+              setMaterials(
+                mats.map((m) => ({
+                  id: m.id,
                   name: m.name,
                   category: m.category,
+                  quantity: Number(m.quantity),
+                  unit: m.unit,
+                  location: m.location || '',
+                  board: m.board || '',
                   color: m.color || '',
-                  seed: m.id
-                }),
-                photoUrl: m.image_url || '',
-                tags: m.tags || []
-              }));
-              setMaterials(mappedMats);
+                  coverUrl: createPersonalizedMaterialCover({
+                    name: m.name,
+                    category: m.category,
+                    color: m.color || '',
+                    seed: m.id
+                  }),
+                  photoUrl: m.image_url || '',
+                  tags: m.tags || []
+                }))
+              );
             }
 
             if (Array.isArray(projs)) {
@@ -1153,9 +1062,9 @@
               );
             }
 
-            if (Array.isArray(tpls) && tpls.length > 0) {
-              setStepTemplates(tpls);
-            }
+            if (Array.isArray(tpls) && tpls.length > 0) setStepTemplates(tpls);
+
+            if (notify && !mcErr && !shopErr) showToast('Обновлено из облака');
           } catch (e) {
             console.error(e);
           } finally {
@@ -1165,38 +1074,27 @@
 
         const syncProfileMetaToCloud = async (patch) => {
           if (!supabase || !session?.user) return;
-          try {
-            await supabase
-              .from('user_profiles')
-              .upsert([
-                {
-                  id: session.user.id,
-                  ...patch,
-                  updated_at: new Date().toISOString()
-                }
-              ]);
-          } catch (e) {
-            console.error(e);
-          }
+          const { error } = await supabase
+            .from('user_profiles')
+            .update({ ...patch, updated_at: new Date().toISOString() })
+            .eq('id', session.user.id);
+          if (error) showToast('Ошибка облака: ' + error.message);
         };
 
         const syncProjectToCloud = async (updatedProject) => {
           if (!supabase || !session?.user) return;
-          try {
-            await supabase
-              .from('projects')
-              .update({
-                title: updatedProject.title,
-                type: updatedProject.type,
-                status: updatedProject.status,
-                goal: updatedProject.goal,
-                steps: updatedProject.steps
-              })
-              .eq('id', updatedProject.id)
-              .eq('user_id', session.user.id);
-          } catch (e) {
-            console.error(e);
-          }
+          const { error } = await supabase
+            .from('projects')
+            .update({
+              title: updatedProject.title,
+              type: updatedProject.type,
+              status: updatedProject.status,
+              goal: updatedProject.goal,
+              steps: updatedProject.steps
+            })
+            .eq('id', updatedProject.id)
+            .eq('user_id', session.user.id);
+          if (error) showToast('Ошибка проекта: ' + error.message);
         };
 
         const registerStoragePlace = (placeName) => {
@@ -1210,9 +1108,6 @@
           });
         };
 
-        // ====================================================================
-        // ПРОФИЛЬ ПОЛЬЗОВАТЕЛЯ
-        // ====================================================================
         const [profileFormName, setProfileFormName] = useState('');
         const [profileFormBio, setProfileFormBio] = useState('');
         const [profileFormCategory, setProfileFormCategory] = useState(CRAFT_CATEGORIES[0]);
@@ -1221,9 +1116,7 @@
         const avatarInputRef = useRef(null);
 
         const openProfileTab = () => {
-          if (activeTab !== 'profile') {
-            setReturnTabAfterSave(activeTab);
-          }
+          if (activeTab !== 'profile') setReturnTabAfterSave(activeTab);
           setProfileFormName(localProfile.display_name || '');
           setProfileFormBio(localProfile.bio || '');
           setProfileFormCategory(localProfile.favorite_category || CRAFT_CATEGORIES[0]);
@@ -1247,60 +1140,58 @@
         const handleSaveProfile = (e) => {
           e.preventDefault();
           runOnce(async () => {
-            let finalAvatarUrl = profileFormAvatar || FLUFFY_AVATARS[0].url;
-            if (supabase && session?.user && profileAvatarBlob) {
-              try {
-                const path = `${session.user.id}/avatar_${Date.now()}.jpg`;
-                const { error } = await supabase.storage
-                  .from('workshop-photos')
-                  .upload(path, profileAvatarBlob, { contentType: 'image/jpeg', upsert: true });
-                if (!error) {
-                  const { data } = supabase.storage.from('workshop-photos').getPublicUrl(path);
-                  finalAvatarUrl = data.publicUrl;
-                }
-              } catch {}
-            }
-
+            const optimisticAvatar = profileFormAvatar || FLUFFY_AVATARS[0].url;
+            const blobToUpload = profileAvatarBlob;
             const updatedLocal = {
               display_name: profileFormName.trim(),
               bio: profileFormBio.trim(),
               favorite_category: profileFormCategory,
-              avatar_url: finalAvatarUrl
+              avatar_url: optimisticAvatar
             };
+
             setLocalProfile(updatedLocal);
             setNewProjCategory(profileFormCategory);
             setProfileAvatarBlob(null);
-
-            if (supabase && session?.user) {
-              try {
-                const { data } = await supabase
-                  .from('user_profiles')
-                  .upsert([
-                    {
-                      id: session.user.id,
-                      display_name: updatedLocal.display_name,
-                      bio: updatedLocal.bio,
-                      favorite_category: updatedLocal.favorite_category,
-                      avatar_url: finalAvatarUrl,
-                      updated_at: new Date().toISOString()
-                    }
-                  ])
-                  .select()
-                  .maybeSingle();
-                if (data) setUserProfile(data);
-              } catch (err) {
-                console.error(err);
-              }
-            }
-
             showToast('Профиль сохранён');
             setActiveTab(returnTabAfterSave || 'projects');
+
+            if (supabase && session?.user) {
+              let finalAvatarUrl = optimisticAvatar;
+              if (blobToUpload) {
+                try {
+                  const path = `${session.user.id}/avatar_${Date.now()}.jpg`;
+                  const { error } = await supabase.storage
+                    .from('workshop-photos')
+                    .upload(path, blobToUpload, { contentType: 'image/jpeg', upsert: true });
+                  if (!error) {
+                    const { data } = supabase.storage.from('workshop-photos').getPublicUrl(path);
+                    finalAvatarUrl = data.publicUrl;
+                    setLocalProfile((prev) => ({ ...prev, avatar_url: finalAvatarUrl }));
+                  }
+                } catch {}
+              }
+
+              const { data, error } = await supabase
+                .from('user_profiles')
+                .upsert([
+                  {
+                    id: session.user.id,
+                    display_name: updatedLocal.display_name,
+                    bio: updatedLocal.bio,
+                    favorite_category: updatedLocal.favorite_category,
+                    avatar_url: finalAvatarUrl,
+                    updated_at: new Date().toISOString()
+                  }
+                ])
+                .select()
+                .maybeSingle();
+
+              if (error) showToast('Ошибка облака: ' + error.message);
+              else if (data) setUserProfile(data);
+            }
           });
         };
 
-        // ====================================================================
-        // СОЗДАНИЕ ПРОЕКТА И УПРАВЛЕНИЕ ЭТАПАМИ
-        // ====================================================================
         const [isCreatingProject, setIsCreatingProject] = useState(false);
         const [projectFilter, setProjectFilter] = useState('Все');
         const [newProjTitle, setNewProjTitle] = useState('');
@@ -1319,12 +1210,7 @@
         const handleProjTitleChange = (val) => {
           setNewProjTitle(val);
           if (autoFillEnabled && !newProjCover.startsWith('data:image/jpeg')) {
-            setNewProjCover(
-              generateFutureItemCover({
-                title: val,
-                category: newProjCategory
-              })
-            );
+            setNewProjCover(generateFutureItemCover({ title: val, category: newProjCategory }));
           }
         };
 
@@ -1337,7 +1223,7 @@
           } catch {}
         };
 
-        const incrementTemplateUsage = async (category, title) => {
+        const incrementTemplateUsage = (category, title) => {
           setStepTemplates((prev) =>
             prev
               .map((t) =>
@@ -1349,21 +1235,19 @@
           );
 
           if (supabase && session?.user) {
-            try {
-              const existing = stepTemplates.find(
-                (t) => t.category === category && t.title.toLowerCase() === title.toLowerCase()
-              );
-              if (existing?.id) {
-                await supabase
-                  .from('step_templates')
-                  .update({ usage_count: (existing.usage_count || 1) + 1 })
-                  .eq('id', existing.id);
-              }
-            } catch {}
+            const existing = stepTemplates.find(
+              (t) => t.category === category && t.title.toLowerCase() === title.toLowerCase()
+            );
+            if (existing?.id) {
+              supabase
+                .from('step_templates')
+                .update({ usage_count: (existing.usage_count || 1) + 1 })
+                .eq('id', existing.id);
+            }
           }
         };
 
-        const saveNewTemplateToSharedDb = async (category, title) => {
+        const saveNewTemplateToSharedDb = (category, title) => {
           const cleanTitle = normalizeStepTitle(title);
           if (!cleanTitle) return;
 
@@ -1372,26 +1256,25 @@
           );
           if (alreadyExists) return;
 
-          let insertedRecord = {
-            id: 'tpl_' + Date.now(),
-            category,
-            title: cleanTitle,
-            usage_count: 1
-          };
+          const tempId = 'tpl_' + Date.now();
+          setStepTemplates((prev) => [
+            { id: tempId, category, title: cleanTitle, usage_count: 1 },
+            ...prev
+          ]);
+          showToast(`Этап «${cleanTitle}» сохранён в общую базу`);
 
           if (supabase && session?.user) {
-            try {
-              const { data } = await supabase
-                .from('step_templates')
-                .insert([{ category, title: cleanTitle, usage_count: 1 }])
-                .select()
-                .single();
-              if (data) insertedRecord = data;
-            } catch {}
+            supabase
+              .from('step_templates')
+              .insert([{ category, title: cleanTitle, usage_count: 1 }])
+              .select()
+              .single()
+              .then(({ data }) => {
+                if (data) {
+                  setStepTemplates((prev) => prev.map((t) => (t.id === tempId ? data : t)));
+                }
+              });
           }
-
-          setStepTemplates((prev) => [insertedRecord, ...prev]);
-          showToast(`Этап «${cleanTitle}» сохранён в общую базу`);
         };
 
         const addDraftStep = (title, fromExistingTemplate = false) => {
@@ -1407,9 +1290,7 @@
             }
           ]);
 
-          if (fromExistingTemplate) {
-            incrementTemplateUsage(newProjCategory, cleanTitle);
-          }
+          if (fromExistingTemplate) incrementTemplateUsage(newProjCategory, cleanTitle);
         };
 
         const handleCreateProject = (e) => {
@@ -1423,8 +1304,9 @@
                 category: newProjCategory
               });
 
-            let newProject = {
-              id: 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+            const tempId = 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5);
+            const newProject = {
+              id: tempId,
               title: newProjTitle.trim(),
               type: newProjCategory,
               status: newProjStatus,
@@ -1435,30 +1317,6 @@
               photos: []
             };
 
-            if (supabase && session?.user) {
-              try {
-                const { data } = await supabase
-                  .from('projects')
-                  .insert([
-                    {
-                      user_id: session.user.id,
-                      title: newProject.title,
-                      type: newProject.type,
-                      status: newProject.status,
-                      goal: newProject.goal,
-                      material_ids: [],
-                      steps: newProject.steps,
-                      photos: []
-                    }
-                  ])
-                  .select()
-                  .single();
-                if (data) newProject.id = data.id;
-              } catch (err) {
-                console.error(err);
-              }
-            }
-
             setProjects((prev) => [newProject, ...prev]);
             setNewProjTitle('');
             setNewProjGoal('');
@@ -1467,21 +1325,41 @@
             setIsCreatingProject(false);
             showToast('Проект сохранён');
             setActiveTab('projects');
+
+            if (supabase && session?.user) {
+              const { data, error } = await supabase
+                .from('projects')
+                .insert([
+                  {
+                    user_id: session.user.id,
+                    title: newProject.title,
+                    type: newProject.type,
+                    status: newProject.status,
+                    goal: newProject.goal,
+                    material_ids: [],
+                    steps: newProject.steps,
+                    photos: []
+                  }
+                ])
+                .select()
+                .single();
+
+              if (error) showToast('Ошибка записи проекта: ' + error.message);
+              else if (data) {
+                setProjects((prev) =>
+                  prev.map((p) => (p.id === tempId ? { ...p, id: data.id } : p))
+                );
+              }
+            }
           });
         };
 
-        const deleteProjectItem = async (projectId) => {
+        const deleteProjectItem = (projectId) => {
           setProjects((prev) => prev.filter((p) => p.id !== projectId));
-          if (supabase && session?.user) {
-            try {
-              await supabase
-                .from('projects')
-                .delete()
-                .eq('id', projectId)
-                .eq('user_id', session.user.id);
-            } catch {}
-          }
           showToast('Проект удалён');
+          if (supabase && session?.user) {
+            supabase.from('projects').delete().eq('id', projectId).eq('user_id', session.user.id);
+          }
         };
 
         const updateProjectSteps = (projectId, updaterFn) => {
@@ -1501,9 +1379,7 @@
               return updatedForCloud;
             })
           );
-          if (updatedForCloud) {
-            syncProjectToCloud(updatedForCloud);
-          }
+          if (updatedForCloud) syncProjectToCloud(updatedForCloud);
         };
 
         const addStepToExistingProject = (project, title, fromExistingTemplate = false) => {
@@ -1517,9 +1393,7 @@
               done: false
             }
           ]);
-          if (fromExistingTemplate) {
-            incrementTemplateUsage(project.type || CRAFT_CATEGORIES[0], clean);
-          }
+          if (fromExistingTemplate) incrementTemplateUsage(project.type || CRAFT_CATEGORIES[0], clean);
         };
 
         const toggleProjectStep = (projectId, stepId) => {
@@ -1561,9 +1435,6 @@
           setEditingStepText('');
         };
 
-        // ====================================================================
-        // МАТЕРИАЛЫ: СОРТИРОВКА, ДОСКИ ИЗДЕЛИЙ, ХРАНИЛИЩА И ОБЛАКО
-        // ====================================================================
         const [materialSearch, setMaterialSearch] = useState('');
         const [materialSort, setMaterialSort] = useState('newest');
         const [selectedBoardFilter, setSelectedBoardFilter] = useState('Все');
@@ -1587,7 +1458,7 @@
           showToast(`Доска «${clean}» создана`);
         };
 
-        const assignMaterialToBoard = async (materialId, boardName) => {
+        const assignMaterialToBoard = (materialId, boardName) => {
           setMaterials((prev) =>
             prev.map((m) => (m.id === materialId ? { ...m, board: boardName } : m))
           );
@@ -1600,17 +1471,18 @@
             });
           }
           if (supabase && session?.user) {
-            try {
-              await supabase
-                .from('materials')
-                .update({ board: boardName || '' })
-                .eq('id', materialId)
-                .eq('user_id', session.user.id);
-            } catch {}
+            supabase
+              .from('materials')
+              .update({ board: boardName || '' })
+              .eq('id', materialId)
+              .eq('user_id', session.user.id)
+              .then(({ error }) => {
+                if (error) showToast('Ошибка доски: ' + error.message);
+              });
           }
         };
 
-        const updateMaterialDetails = async (materialId, patch) => {
+        const updateMaterialDetails = (materialId, patch) => {
           if (patch.location) registerStoragePlace(patch.location);
           let nextItem = null;
           setMaterials((prev) =>
@@ -1629,22 +1501,20 @@
           );
 
           if (nextItem && supabase && session?.user) {
-            try {
-              await supabase
-                .from('materials')
-                .update({
-                  name: nextItem.name,
-                  category: nextItem.category,
-                  quantity: Number(nextItem.quantity) || 0,
-                  unit: nextItem.unit,
-                  location: nextItem.location,
-                  board: nextItem.board || '',
-                  color: nextItem.color,
-                  image_url: nextItem.photoUrl
-                })
-                .eq('id', materialId)
-                .eq('user_id', session.user.id);
-            } catch {}
+            supabase
+              .from('materials')
+              .update({
+                name: nextItem.name,
+                category: nextItem.category,
+                quantity: Number(nextItem.quantity) || 0,
+                unit: nextItem.unit,
+                location: nextItem.location,
+                board: nextItem.board || '',
+                color: nextItem.color,
+                image_url: nextItem.photoUrl
+              })
+              .eq('id', materialId)
+              .eq('user_id', session.user.id);
           }
         };
 
@@ -1652,8 +1522,10 @@
           const file = e.target.files?.[0];
           if (!file || !openedMaterial) return;
           try {
-            const compressed = await compressImageFile(file, 900);
-            let finalPhotoUrl = compressed.dataUrl;
+            const compressed = await compressImageFile(file, 850);
+            updateMaterialDetails(openedMaterial.id, { photoUrl: compressed.dataUrl });
+            showToast('Фото обновлено');
+
             if (supabase && session?.user) {
               const path = `${session.user.id}/${Date.now()}.jpg`;
               const { error } = await supabase.storage
@@ -1661,34 +1533,23 @@
                 .upload(path, compressed.blob, { contentType: 'image/jpeg' });
               if (!error) {
                 const { data } = supabase.storage.from('workshop-photos').getPublicUrl(path);
-                finalPhotoUrl = data.publicUrl;
+                updateMaterialDetails(openedMaterial.id, { photoUrl: data.publicUrl });
               }
             }
-            await updateMaterialDetails(openedMaterial.id, { photoUrl: finalPhotoUrl });
-            showToast('Фото обновлено');
           } catch {
             showToast('Не удалось загрузить фото');
           }
         };
 
-        const deleteMaterialItem = async (materialId) => {
+        const deleteMaterialItem = (materialId) => {
           setMaterials((prev) => prev.filter((m) => m.id !== materialId));
           setOpenedMaterialId(null);
-          if (supabase && session?.user) {
-            try {
-              await supabase
-                .from('materials')
-                .delete()
-                .eq('id', materialId)
-                .eq('user_id', session.user.id);
-            } catch {}
-          }
           showToast('Материал удалён');
+          if (supabase && session?.user) {
+            supabase.from('materials').delete().eq('id', materialId).eq('user_id', session.user.id);
+          }
         };
 
-        // ====================================================================
-        // СКАНЕР ПО ФОТО
-        // ====================================================================
         const [scanPreview, setScanPreview] = useState(null);
         const [scannedBlob, setScannedBlob] = useState(null);
         const [isScanning, setIsScanning] = useState(false);
@@ -1726,10 +1587,7 @@
           if (compressed && supabase && session?.access_token) {
             try {
               const { data, error } = await supabase.functions.invoke('scan-material', {
-                body: {
-                  imageBase64: compressed.base64,
-                  mimeType: compressed.mimeType
-                }
+                body: { imageBase64: compressed.base64, mimeType: compressed.mimeType }
               });
               if (error) throw new Error(error.message);
               if (data?.error) throw new Error(data.error);
@@ -1748,9 +1606,7 @@
               }
               if (typeof data.remainingQuota === 'number') {
                 setUserProfile((prev) =>
-                  prev
-                    ? { ...prev, ai_requests_used: prev.ai_requests_limit - data.remainingQuota }
-                    : prev
+                  prev ? { ...prev, ai_requests_used: prev.ai_requests_limit - data.remainingQuota } : prev
                 );
                 showToast(`Распознано. Осталось ИИ-сканов: ${data.remainingQuota}`);
               }
@@ -1760,14 +1616,13 @@
               showToast(err.message || 'Ошибка распознавания');
             }
           }
-
           setIsScanning(false);
         };
 
         const handleFileUpload = async (e) => {
           const file = e.target.files?.[0];
           if (!file) return;
-          const compressed = await compressImageFile(file, 900);
+          const compressed = await compressImageFile(file, 850);
           setScannedBlob(compressed.blob);
           runAiScan(compressed.dataUrl, compressed);
         };
@@ -1776,24 +1631,18 @@
           e.preventDefault();
           if (!scannedForm?.name.trim()) return;
           runOnce(async () => {
-            let finalPhotoUrl = scanPreview || '';
-            if (supabase && session?.user && scannedBlob) {
-              try {
-                const path = `${session.user.id}/${Date.now()}.jpg`;
-                const { error } = await supabase.storage
-                  .from('workshop-photos')
-                  .upload(path, scannedBlob, { contentType: 'image/jpeg' });
-                if (!error) {
-                  const { data } = supabase.storage.from('workshop-photos').getPublicUrl(path);
-                  finalPhotoUrl = data.publicUrl;
-                }
-              } catch {}
-            }
-
+            const cleanName = scannedForm.name.trim();
+            const cleanCategory = scannedForm.category;
+            const cleanQty = Number(scannedForm.quantity) || 1;
+            const cleanUnit = scannedForm.unit || 'шт.';
             const cleanLocation = (scannedForm.location || '').trim();
-            if (cleanLocation) registerStoragePlace(cleanLocation);
-
             const cleanBoard = (scannedForm.board || '').trim();
+            const cleanColor = scannedForm.color || '';
+            const cleanTags = scannedForm.tags || [];
+            const optimisticPhoto = scanPreview || '';
+            const blobToUpload = scannedBlob;
+
+            if (cleanLocation) registerStoragePlace(cleanLocation);
             if (cleanBoard) {
               setItemBoards((prev) => {
                 if (prev.includes(cleanBoard)) return prev;
@@ -1803,49 +1652,27 @@
               });
             }
 
-            let newId = 'm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5);
-            if (supabase && session?.user) {
-              const { data } = await supabase
-                .from('materials')
-                .insert([
-                  {
-                    user_id: session.user.id,
-                    name: scannedForm.name.trim(),
-                    category: scannedForm.category,
-                    quantity: Number(scannedForm.quantity) || 1,
-                    unit: scannedForm.unit || 'шт.',
-                    location: cleanLocation,
-                    board: cleanBoard,
-                    color: scannedForm.color || '',
-                    image_url: finalPhotoUrl,
-                    tags: scannedForm.tags || []
-                  }
-                ])
-                .select()
-                .single();
-              if (data) newId = data.id;
-            }
-
+            const tempId = 'm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5);
             const personalizedCover = createPersonalizedMaterialCover({
-              name: scannedForm.name.trim(),
-              category: scannedForm.category,
-              color: scannedForm.color || '',
-              seed: newId
+              name: cleanName,
+              category: cleanCategory,
+              color: cleanColor,
+              seed: tempId
             });
 
             setMaterials((prev) => [
               {
-                id: newId,
-                name: scannedForm.name.trim(),
-                category: scannedForm.category,
-                quantity: Number(scannedForm.quantity) || 1,
-                unit: scannedForm.unit || 'шт.',
+                id: tempId,
+                name: cleanName,
+                category: cleanCategory,
+                quantity: cleanQty,
+                unit: cleanUnit,
                 location: cleanLocation,
                 board: cleanBoard,
-                color: scannedForm.color || '',
+                color: cleanColor,
                 coverUrl: personalizedCover,
-                photoUrl: finalPhotoUrl,
-                tags: scannedForm.tags || []
+                photoUrl: optimisticPhoto,
+                tags: cleanTags
               },
               ...prev
             ]);
@@ -1864,12 +1691,53 @@
             });
             showToast('Материал сохранён');
             setActiveTab('materials');
+
+            if (supabase && session?.user) {
+              let finalPhotoUrl = optimisticPhoto;
+              if (blobToUpload) {
+                try {
+                  const path = `${session.user.id}/${Date.now()}.jpg`;
+                  const { error } = await supabase.storage
+                    .from('workshop-photos')
+                    .upload(path, blobToUpload, { contentType: 'image/jpeg' });
+                  if (!error) {
+                    const { data } = supabase.storage.from('workshop-photos').getPublicUrl(path);
+                    finalPhotoUrl = data.publicUrl;
+                  }
+                } catch {}
+              }
+
+              const { data, error } = await supabase
+                .from('materials')
+                .insert([
+                  {
+                    user_id: session.user.id,
+                    name: cleanName,
+                    category: cleanCategory,
+                    quantity: cleanQty,
+                    unit: cleanUnit,
+                    location: cleanLocation,
+                    board: cleanBoard,
+                    color: cleanColor,
+                    image_url: finalPhotoUrl,
+                    tags: cleanTags
+                  }
+                ])
+                .select()
+                .single();
+
+              if (error) showToast('Ошибка записи материала: ' + error.message);
+              else if (data) {
+                setMaterials((prev) =>
+                  prev.map((m) =>
+                    m.id === tempId ? { ...m, id: data.id, photoUrl: finalPhotoUrl } : m
+                  )
+                );
+              }
+            }
           });
         };
 
-        // ====================================================================
-        // ИДЕИ ИЗ ЗАПАСОВ
-        // ====================================================================
         const [selectedStashIds, setSelectedStashIds] = useState([]);
         const [generatedIdeas, setGeneratedIdeas] = useState([]);
 
@@ -1903,9 +1771,6 @@
           ]);
         };
 
-        // ====================================================================
-        // МОИ МК И ВИТРИНА МК (СИНХРОНИЗАЦИЯ С SUPABASE)
-        // ====================================================================
         const [mcTitle, setMcTitle] = useState('');
         const [mcAuthor, setMcAuthor] = useState('');
         const [mcUrl, setMcUrl] = useState('');
@@ -1933,30 +1798,32 @@
         };
 
         const saveMasterclassRecord = async (mcPayload) => {
-          let newId = 'mc_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5);
+          const tempId = 'mc_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5);
+          setMasterclasses((prev) => [{ id: tempId, ...mcPayload }, ...prev]);
+
           if (supabase && session?.user) {
-            try {
-              const { data } = await supabase
-                .from('user_masterclasses')
-                .insert([
-                  {
-                    user_id: session.user.id,
-                    title: mcPayload.title,
-                    author: mcPayload.author,
-                    url: mcPayload.url,
-                    notes: mcPayload.notes,
-                    file_name: mcPayload.fileName,
-                    cover_url: mcPayload.coverUrl
-                  }
-                ])
-                .select()
-                .single();
-              if (data) newId = data.id;
-            } catch (e) {
-              console.error(e);
+            const { data, error } = await supabase
+              .from('user_masterclasses')
+              .insert([
+                {
+                  user_id: session.user.id,
+                  title: mcPayload.title,
+                  author: mcPayload.author,
+                  url: mcPayload.url,
+                  notes: mcPayload.notes,
+                  file_name: mcPayload.fileName,
+                  cover_url: mcPayload.coverUrl
+                }
+              ])
+              .select()
+              .single();
+            if (error) showToast('Ошибка записи МК: ' + error.message);
+            else if (data) {
+              setMasterclasses((prev) =>
+                prev.map((m) => (m.id === tempId ? { ...m, id: data.id } : m))
+              );
             }
           }
-          setMasterclasses((prev) => [{ id: newId, ...mcPayload }, ...prev]);
         };
 
         const handleAddUserMasterclass = (e) => {
@@ -1971,14 +1838,14 @@
                 url: mcUrl.trim()
               });
 
-            await saveMasterclassRecord({
+            const payload = {
               title: mcTitle.trim(),
               author: mcAuthor.trim(),
               url: mcUrl.trim(),
               notes: mcNotes.trim(),
               fileName: mcFileName,
               coverUrl: cover
-            });
+            };
 
             setMcTitle('');
             setMcAuthor('');
@@ -1988,26 +1855,23 @@
             setMcCustomCover('');
             showToast('Мастер-класс сохранён');
             setActiveTab('masterclasses');
+
+            await saveMasterclassRecord(payload);
           });
         };
 
-        const deleteMasterclassItem = async (mcId) => {
+        const deleteMasterclassItem = (mcId) => {
           setMasterclasses((prev) => prev.filter((item) => item.id !== mcId));
-          if (supabase && session?.user) {
-            try {
-              await supabase
-                .from('user_masterclasses')
-                .delete()
-                .eq('id', mcId)
-                .eq('user_id', session.user.id);
-            } catch {}
-          }
           showToast('Мастер-класс удалён');
+          if (supabase && session?.user) {
+            supabase
+              .from('user_masterclasses')
+              .delete()
+              .eq('id', mcId)
+              .eq('user_id', session.user.id);
+          }
         };
 
-        // ====================================================================
-        // СПИСОК ПОКУПОК (СИНХРОНИЗАЦИЯ С SUPABASE)
-        // ====================================================================
         const [newShopName, setNewShopName] = useState('');
         const [newShopReason, setNewShopReason] = useState('');
 
@@ -2017,70 +1881,66 @@
           runOnce(async () => {
             const nameClean = newShopName.trim();
             const reasonClean = newShopReason.trim();
-            let newId = 'sh_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5);
-
-            if (supabase && session?.user) {
-              try {
-                const { data } = await supabase
-                  .from('shopping_items')
-                  .insert([
-                    {
-                      user_id: session.user.id,
-                      name: nameClean,
-                      reason: reasonClean,
-                      bought: false
-                    }
-                  ])
-                  .select()
-                  .single();
-                if (data) newId = data.id;
-              } catch {}
-            }
+            const tempId = 'sh_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5);
 
             setShoppingList((prev) => [
-              { id: newId, name: nameClean, reason: reasonClean, bought: false },
+              { id: tempId, name: nameClean, reason: reasonClean, bought: false },
               ...prev
             ]);
             setNewShopName('');
             setNewShopReason('');
             showToast('Добавлено в покупки');
             setActiveTab('shopping');
+
+            if (supabase && session?.user) {
+              const { data, error } = await supabase
+                .from('shopping_items')
+                .insert([
+                  {
+                    user_id: session.user.id,
+                    name: nameClean,
+                    reason: reasonClean,
+                    bought: false
+                  }
+                ])
+                .select()
+                .single();
+              if (error) showToast('Ошибка покупок: ' + error.message);
+              else if (data) {
+                setShoppingList((prev) =>
+                  prev.map((s) => (s.id === tempId ? { ...s, id: data.id } : s))
+                );
+              }
+            }
           });
         };
 
-        const toggleShopItem = async (item) => {
+        const toggleShopItem = (item) => {
           const nextBought = !item.bought;
           setShoppingList((prev) =>
             prev.map((i) => (i.id === item.id ? { ...i, bought: nextBought } : i))
           );
           if (supabase && session?.user) {
-            try {
-              await supabase
-                .from('shopping_items')
-                .update({ bought: nextBought })
-                .eq('id', item.id)
-                .eq('user_id', session.user.id);
-            } catch {}
+            supabase
+              .from('shopping_items')
+              .update({ bought: nextBought })
+              .eq('id', item.id)
+              .eq('user_id', session.user.id);
           }
         };
 
-        const deleteShopItem = async (itemId, e) => {
+        const deleteShopItem = (itemId, e) => {
           e.stopPropagation();
           setShoppingList((prev) => prev.filter((i) => i.id !== itemId));
           if (supabase && session?.user) {
-            try {
-              await supabase
-                .from('shopping_items')
-                .delete()
-                .eq('id', itemId)
-                .eq('user_id', session.user.id);
-            } catch {}
+            supabase
+              .from('shopping_items')
+              .delete()
+              .eq('id', itemId)
+              .eq('user_id', session.user.id);
           }
         };
 
-        // ====================================================================
-        // ТРЕКЕР БЕЗ ПОКУПОК (СИНХРОНИЗАЦИЯ С SUPABASE)
-        // ====================================================================
         const toggleNoBuyDay = (dayNum) => {
           setNoBuyTracker((prev) => {
             const exists = prev.checkedDays.includes(dayNum);
@@ -2088,9 +1948,7 @@
               ? prev.checkedDays.filter((d) => d !== dayNum)
               : [...prev.checkedDays, dayNum].sort((a, b) => a - b);
 
-            if (!exists) {
-              showToast(getEncouragementPhrase(nextDays.length));
-            }
+            if (!exists) showToast(getEncouragementPhrase(nextDays.length));
             const nextTracker = { ...prev, checkedDays: nextDays };
             syncProfileMetaToCloud({ no_buy_tracker: nextTracker });
             return nextTracker;
@@ -2126,9 +1984,7 @@
           );
         }
 
-        if (isSupabaseConfigured && !session) {
-          return <AuthScreen />;
-        }
+        if (isSupabaseConfigured && !session) return <AuthScreen />;
 
         const remainingQuota = userProfile
           ? Math.max(0, userProfile.ai_requests_limit - userProfile.ai_requests_used)
@@ -2177,7 +2033,6 @@
               </div>
             )}
 
-            {/* ШАПКА */}
             <header className="sticky top-0 z-30 bg-[#FAF7F2]/95 backdrop-blur-md border-b border-[#E8E0D4]">
               <div className="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
@@ -2198,9 +2053,9 @@
                   {isSupabaseConfigured && session?.user && (
                     <button
                       type="button"
-                      onClick={() => fetchCloudData(session.user)}
+                      onClick={() => fetchCloudData(session.user, true)}
                       disabled={isSyncing}
-                      title="Синхронизировать с другими устройствами"
+                      title="Загрузить изменения с других устройств"
                       className="px-2.5 py-1.5 rounded-xl bg-white border border-[#E5DCCD] text-xs font-bold text-[#5C5449] hover:bg-[#F5F0E6]"
                     >
                       {isSyncing ? '⏳' : '↻'}
@@ -2263,7 +2118,6 @@
                 </div>
               </div>
 
-              {/* НАВИГАЦИЯ */}
               <nav className="max-w-6xl mx-auto px-4 pb-2 flex items-center gap-1.5 overflow-x-auto">
                 {[
                   ['projects', `Проекты (${projects.length})`],
@@ -2292,7 +2146,6 @@
             </header>
 
             <main className="max-w-6xl mx-auto px-4 pt-6">
-              {/* 0. ПРОФИЛЬ ПОЛЬЗОВАТЕЛЯ */}
               {activeTab === 'profile' && (
                 <div className="max-w-3xl mx-auto space-y-6">
                   <form
@@ -2432,7 +2285,6 @@
                 </div>
               )}
 
-              {/* 1. ПРОЕКТЫ */}
               {activeTab === 'projects' && (
                 <div className="space-y-6">
                   <div className="bg-white p-4 rounded-2xl border border-[#E8E0D4] flex flex-wrap items-center justify-between gap-3">
@@ -2826,7 +2678,6 @@
                 </div>
               )}
 
-              {/* 2. МОИ МАТЕРИАЛЫ */}
               {activeTab === 'materials' && (
                 <div className="space-y-5">
                   <div className="bg-white p-4 rounded-2xl border border-[#E8E0D4] space-y-3">
@@ -3046,9 +2897,7 @@
                               type="text"
                               value={openedMaterial.name}
                               onChange={(e) =>
-                                updateMaterialDetails(openedMaterial.id, {
-                                  name: e.target.value
-                                })
+                                updateMaterialDetails(openedMaterial.id, { name: e.target.value })
                               }
                               className="w-full px-3 py-2 rounded-xl bg-[#FAF7F2] border border-[#DCD2C2] text-sm font-bold"
                             />
@@ -3079,9 +2928,7 @@
                                 type="text"
                                 value={openedMaterial.unit}
                                 onChange={(e) =>
-                                  updateMaterialDetails(openedMaterial.id, {
-                                    unit: e.target.value
-                                  })
+                                  updateMaterialDetails(openedMaterial.id, { unit: e.target.value })
                                 }
                                 className="w-full px-3 py-2 rounded-xl bg-[#FAF7F2] border border-[#DCD2C2] text-sm"
                               />
@@ -3094,9 +2941,7 @@
                                 type="text"
                                 value={openedMaterial.color || ''}
                                 onChange={(e) =>
-                                  updateMaterialDetails(openedMaterial.id, {
-                                    color: e.target.value
-                                  })
+                                  updateMaterialDetails(openedMaterial.id, { color: e.target.value })
                                 }
                                 placeholder="Введите оттенок"
                                 className="w-full px-3 py-2 rounded-xl bg-[#FAF7F2] border border-[#DCD2C2] text-sm"
@@ -3165,7 +3010,6 @@
                 </div>
               )}
 
-              {/* 3. ИДЕИ ИЗ ЗАПАСОВ */}
               {activeTab === 'ideas' && (
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                   <div className="bg-white rounded-3xl border border-[#E8E0D4] p-5 space-y-4">
@@ -3229,7 +3073,6 @@
                 </div>
               )}
 
-              {/* 4. МОИ МК */}
               {activeTab === 'masterclasses' && (
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                   <form
@@ -3370,7 +3213,6 @@
                 </div>
               )}
 
-              {/* 5. ВИТРИНА МК */}
               {activeTab === 'showcase' && (
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                   {SHOWCASE_MARKETPLACE.map((item) => {
@@ -3433,7 +3275,6 @@
                 </div>
               )}
 
-              {/* 6. ДЕЙСТВУЮЩИЙ ТРЕКЕР «БЕЗ ПОКУПОК» */}
               {activeTab === 'nobuy' && (
                 <div className="max-w-3xl mx-auto bg-white rounded-3xl border border-[#E8E0D4] p-6 sm:p-8 shadow-sm space-y-6">
                   <div className="flex flex-wrap items-center justify-between gap-4">
@@ -3490,7 +3331,6 @@
                 </div>
               )}
 
-              {/* 7. ДОБАВИТЬ ПО ФОТО */}
               {activeTab === 'scanner' && (
                 <div className="max-w-4xl mx-auto bg-white rounded-3xl border border-[#E8E0D4] p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div className="space-y-4">
@@ -3635,7 +3475,6 @@
                 </div>
               )}
 
-              {/* 8. СПИСОК ПОКУПОК */}
               {activeTab === 'shopping' && (
                 <div className="max-w-3xl mx-auto space-y-4">
                   <form
