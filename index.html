@@ -340,38 +340,197 @@
         { category: 'Декор интерьера, роспись и декупаж', title: 'Покрыть лаком', usage_count: 96 }
       ];
 
-      const OPEN_IDEA_TEMPLATES = [
-        {
-          titlePrefix: 'Фактурная вышитая брошь',
-          technique: 'Ручная вышивка по мотивам открытых каталогов и мастерских',
-          sourceLabel: 'Открытые источники • вышивка',
-          steps: [
-            'Собрать подходящие нитки/бисер/основу из запасов',
-            'Выполнить детальную вышивку и проработать фактуры',
-            'Оформить край, изнанку и застёжку'
-          ]
-        },
-        {
-          titlePrefix: 'Обновлённый предмет декора / шкатулка',
-          technique: 'Идеи реставрации и декора из открытых источников под ваши запасы',
-          sourceLabel: 'Открытые источники • декор',
-          steps: [
-            'Подготовить основу и проверить материалы на складе',
-            'Выполнить декоративную отделку и акценты',
-            'Нанести финишный защитный слой'
-          ]
-        },
-        {
-          titlePrefix: 'Текстильное панно или аксессуар',
-          technique: 'Решения из открытых подборок для остатков тканей и пряжи',
-          sourceLabel: 'Открытые источники • текстиль',
-          steps: [
-            'Подобрать сочетаемые оттенки и фактуры',
-            'Собрать изделие из имеющихся материалов',
-            'Провести финальную обработку'
-          ]
+      // ========================================================================
+      // ТОЧНЫЙ АНАЛИЗАТОР МАТЕРИАЛОВ И ПОДБОР РЕАЛИСТИЧНЫХ ИДЕЙ + ЭТАПОВ
+      // ========================================================================
+      const detectMaterialProfile = (mat) => {
+        const text = `${mat.name || ''} ${mat.category || ''} ${mat.color || ''}`.toLowerCase();
+        if (text.includes('бисер') || text.includes('пайет') || text.includes('мулине') || text.includes('канитель') || text.includes('страз') || text.includes('бусин')) {
+          return 'embroidery';
         }
-      ];
+        if (text.includes('пряж') || text.includes('шерст') || text.includes('меринос') || text.includes('мохер') || text.includes('шнур') || text.includes('трикотажн')) {
+          return 'yarn';
+        }
+        if (text.includes('ткань') || text.includes('лен') || text.includes('лён') || text.includes('хлоп') || text.includes('бархат') || text.includes('фетр') || text.includes('атлас') || text.includes('шелк') || text.includes('шёлк')) {
+          return 'fabric';
+        }
+        if (text.includes('крас') || text.includes('лак') || text.includes('грунт') || text.includes('воск') || text.includes('морил') || text.includes('патин')) {
+          return 'paint';
+        }
+        if (text.includes('дерев') || text.includes('фанер') || text.includes('доск') || text.includes('рейк') || text.includes('мебел') || text.includes('шкатулк')) {
+          return 'wood';
+        }
+        if (text.includes('бумаг') || text.includes('картон') || text.includes('салфет') || text.includes('декупаж') || text.includes('скрап')) {
+          return 'paper';
+        }
+        if (text.includes('фурн') || text.includes('ручк') || text.includes('булав') || text.includes('пугов') || text.includes('застеж') || text.includes('молн') || text.includes('цепоч')) {
+          return 'hardware';
+        }
+        return 'general';
+      };
+
+      const MATERIAL_IDEA_CATALOG = {
+        embroidery: [
+          {
+            itemName: 'Объёмная вышитая брошь',
+            searchKeyword: 'вышитая брошь ручной работы',
+            category: 'Вышивка и создание брошей / украшений',
+            summary: 'Изящная брошь с проработкой фактуры и аккуратным краем.',
+            steps: [
+              'Перенести контур эскиза на основу (фетр или плотную ткань)',
+              'Выполнить контурную и заполняющую вышивку выбранными материалами',
+              'Вырезать заготовку, уплотнить картоном и закрепить булавку на изнанке',
+              'Обшить край и проверить надёжность застёжки'
+            ]
+          },
+          {
+            itemName: 'Вышитый кулон или серьги',
+            searchKeyword: 'вышитые серьги кулон бисер мулине',
+            category: 'Вышивка и создание брошей / украшений',
+            summary: 'Лёгкое акцентное украшение на основе остатков бисера, пайеток или нитей.',
+            steps: [
+              'Разметить симметричный эскиз для деталей украшения',
+              'Вышить лицевую сторону, комбинируя фактуры и оттенки',
+              'Оформить изнанку кожей или фетром и обработать край',
+              'Установить швензы или бейл для подвески'
+            ]
+          }
+        ],
+        yarn: [
+          {
+            itemName: 'Вязаный шарф, манишка или повязка',
+            searchKeyword: 'вязаная повязка манишка шарф схема',
+            category: 'Вязание (спицы / крючок)',
+            summary: 'Тёплый аксессуар, который реально связать из имеющегося количества пряжи.',
+            steps: [
+              'Связать контрольный образец и рассчитать плотность вязания',
+              'Набрать нужное количество петель под выбранный узор',
+              'Связать основное полотно, контролируя расход остатков пряжи',
+              'Закрыть петли, спрятать кончики нитей и провести ВТО'
+            ]
+          },
+          {
+            itemName: 'Вязаная корзинка или подставка под кружку',
+            searchKeyword: 'вязаная корзинка крючком из остатков пряжи',
+            category: 'Вязание (спицы / крючок)',
+            summary: 'Практичный предмет для хранения мелочей в мастерской или декора стола.',
+            steps: [
+              'Подобрать крючок под толщину нити для плотного держания формы',
+              'Связать плотное донышко по кругу с равномерными прибавками',
+              'Поднять стенки корзинки и провязать укрепляющий верхний край',
+              'Отпарить изделие для фиксации формы'
+            ]
+          }
+        ],
+        fabric: [
+          {
+            itemName: 'Косметичка или чехол для инструментов',
+            searchKeyword: 'сшить косметичку органайзер своими руками',
+            category: 'Шитьё и текстильные изделия',
+            summary: 'Функциональный текстильный аксессуар из имеющегося отреза ткани.',
+            steps: [
+              'Декатировать ткань и раскроить детали верха и подкладки',
+              'Продублировать внешние детали для плотности и формы',
+              'Вшить застёжку или клапан и выполнить чистовую сборку',
+              'Провести ВТО и при необходимости установить фурнитуру'
+            ]
+          },
+          {
+            itemName: 'Текстильный шоппер или декоративная наволочка',
+            searchKeyword: 'сшить наволочку шоппер из ткани своими руками',
+            category: 'Шитьё и текстильные изделия',
+            summary: 'Стильная вещь для дома или прогулок без покупки лишних материалов.',
+            steps: [
+              'Снять мерки, построить простую выкройку и рассчитать расход',
+              'Раскроить основные детали и ручки/застёжку',
+              'Сметать и прострочить швы с обработкой припусков',
+              'Отгладить готовое изделие (ВТО)'
+            ]
+          }
+        ],
+        paint: [
+          {
+            itemName: 'Перекраска шкатулки, подноса или рамы',
+            searchKeyword: 'перекраска шкатулки рамы меловыми акриловыми красками',
+            category: 'Декор интерьера, роспись и декупаж',
+            summary: 'Обновление небольшого предмета интерьера имеющимися красками и лаком.',
+            steps: [
+              'Очистить, обезжирить и слегка зашкурить поверхность предмета',
+              'Нанести грунтовочный или базовый слой и дать полностью высохнуть',
+              'Покрасить в 1–2 тонких слоя и при желании добавить патину/акценты',
+              'Закрепить результат финишным лаком или воском'
+            ]
+          },
+          {
+            itemName: 'Реставрация и тонировка мелкой мебели (табурет, полка)',
+            searchKeyword: 'реставрация перекраска табурета полки своими руками',
+            category: 'Реставрация и переделка мебели',
+            summary: 'Полноценное обновление поверхности с защитным покрытием.',
+            steps: [
+              'Оценить состояние, снять старое покрытие и зашкурить',
+              'Обезжирить поверхность и нанести грунт',
+              'Выполнить окрашивание или тонировку в нужный оттенок',
+              'Нанести финишную защиту и собрать фурнитуру'
+            ]
+          }
+        ],
+        wood: [
+          {
+            itemName: 'Деревянный органайзер или настенная полка',
+            searchKeyword: 'органайзер полка из дерева фанеры своими руками',
+            category: 'Реставрация и переделка мебели',
+            summary: 'Удобная система хранения из имеющихся деревянных заготовок.',
+            steps: [
+              'Разметить детали и проверить стыковку элементов',
+              'Отшлифовать поверхности и торцы до гладкости',
+              'Собрать конструкцию на клей или крепёж',
+              'Покрыть защитным маслом, воском или лаком'
+            ]
+          }
+        ],
+        paper: [
+          {
+            itemName: 'Декупаж шкатулки или авторская закладка/открытка',
+            searchKeyword: 'декупаж скрапбукинг из бумаги картона своими руками',
+            category: 'Декор интерьера, роспись и декупаж',
+            summary: 'Аккуратный бумажный декор с многослойной композицией.',
+            steps: [
+              'Подготовить основу и подобрать композицию из бумаги/картона',
+              'Приклеить базовый и декоративный слои без складок и пузырей',
+              'Расставить акценты, при необходимости подтонировать края',
+              'Зафиксировать поверхность защитным лаком (для декупажа)'
+            ]
+          }
+        ],
+        hardware: [
+          {
+            itemName: 'Обновление мебели или сумки заменой фурнитуры',
+            searchKeyword: 'замена фурнитуры ручек на мебели сумке идея',
+            category: 'Реставрация и переделка мебели',
+            summary: 'Быстрый способ преобразить готовую вещь с помощью имеющейся фурнитуры.',
+            steps: [
+              'Подобрать предмет для обновления и примерить расположение фурнитуры',
+              'Демонтировать старые элементы и очистить места крепления',
+              'Выполнить разметку и надёжно установить новую фурнитуру',
+              'Проверить прочность крепления и удобство в использовании'
+            ]
+          }
+        ],
+        general: [
+          {
+            itemName: 'Авторский предмет декора из запасов',
+            searchKeyword: 'идея декора своими руками',
+            category: 'Декор интерьера, роспись и декупаж',
+            summary: 'Практичный проект, адаптированный под выбранный материал.',
+            steps: [
+              'Проверить остаток и подготовить рабочую основу',
+              'Собрать черновую композицию и примерить детали',
+              'Выполнить основную сборку и декоративную отделку',
+              'Провести финальную обработку и защиту изделия'
+            ]
+          }
+        ]
+      };
 
       const SHOWCASE_MARKETPLACE = [
         {
@@ -1067,7 +1226,6 @@
               { data: prof },
               { data: mats },
               { data: projs },
-              { data: tpls },
               { data: mcs },
               { data: shops }
             ] = await Promise.all([
@@ -1082,7 +1240,6 @@
                 .select('*')
                 .eq('user_id', userId)
                 .order('created_at', { ascending: false }),
-              supabase.from('step_templates').select('*').order('usage_count', { ascending: false }),
               supabase
                 .from('user_masterclasses')
                 .select('*')
@@ -1168,27 +1325,33 @@
             }
 
             if (Array.isArray(projs)) {
-              setProjects(
-                projs.map((p) => ({
-                  id: p.id,
-                  title: p.title,
-                  type: p.type || CRAFT_CATEGORIES[0],
-                  status: p.status || 'В работе',
-                  goal: p.goal || '',
-                  coverUrl: generateFutureItemCover({
+              setProjects((prevLocal) =>
+                projs.map((p) => {
+                  const localMatch = prevLocal.find((lp) => lp.id === p.id);
+                  return {
+                    id: p.id,
                     title: p.title,
-                    category: p.type || CRAFT_CATEGORIES[0]
-                  }),
-                  materialIds: p.material_ids || [],
-                  steps: Array.isArray(p.steps)
-                    ? p.steps.map((st, idx) => ({
-                        id: st.id || `st_${idx}`,
-                        text: st.text || st.title || '',
-                        done: Boolean(st.done)
-                      }))
-                    : [],
-                  photos: Array.isArray(p.photos) ? p.photos : []
-                }))
+                    type: p.type || CRAFT_CATEGORIES[0],
+                    status: p.status || 'В работе',
+                    goal: p.goal || '',
+                    coverUrl:
+                      p.cover_url ||
+                      localMatch?.coverUrl ||
+                      generateFutureItemCover({
+                        title: p.title,
+                        category: p.type || CRAFT_CATEGORIES[0]
+                      }),
+                    materialIds: Array.isArray(p.material_ids) ? p.material_ids : [],
+                    steps: Array.isArray(p.steps)
+                      ? p.steps.map((st, idx) => ({
+                          id: st.id || `st_${idx}`,
+                          text: st.text || st.title || '',
+                          done: Boolean(st.done)
+                        }))
+                      : [],
+                    photos: Array.isArray(p.photos) ? p.photos : []
+                  };
+                })
               );
             }
 
@@ -1222,10 +1385,6 @@
                 }))
               );
             }
-
-            if (Array.isArray(tpls) && tpls.length > 0) {
-              setStepTemplates(tpls);
-            }
           } catch (e) {
             console.error(e);
           } finally {
@@ -1253,15 +1412,19 @@
         const syncProjectToCloud = async (updatedProject) => {
           if (!supabase || !session?.user) return;
           try {
+            const updatePayload = {
+              title: updatedProject.title,
+              type: normalizeProjectTypeForDb(updatedProject.type),
+              status: updatedProject.status,
+              goal: updatedProject.goal,
+              material_ids: Array.isArray(updatedProject.materialIds)
+                ? updatedProject.materialIds
+                : [],
+              steps: updatedProject.steps
+            };
             const { error } = await supabase
               .from('projects')
-              .update({
-                title: updatedProject.title,
-                type: normalizeProjectTypeForDb(updatedProject.type),
-                status: updatedProject.status,
-                goal: updatedProject.goal,
-                steps: updatedProject.steps
-              })
+              .update(updatePayload)
               .eq('id', updatedProject.id)
               .eq('user_id', session.user.id);
             if (error) showToast('Ошибка обновления проекта: ' + error.message);
@@ -1370,7 +1533,7 @@
         };
 
         // ====================================================================
-        // СОЗДАНИЕ ПРОЕКТА И УПРАВЛЕНИЕ ЭТАПАМИ
+        // СОЗДАНИЕ, ПОЛНОЕ РЕДАКТИРОВАНИЕ ПРОЕКТОВ И УПРАВЛЕНИЕ ЭТАПАМИ
         // ====================================================================
         const [isCreatingProject, setIsCreatingProject] = useState(false);
         const [projectFilter, setProjectFilter] = useState('Все');
@@ -1381,11 +1544,74 @@
         const [newProjStatus, setNewProjStatus] = useState('В работе');
         const [newProjGoal, setNewProjGoal] = useState('');
         const [newProjCover, setNewProjCover] = useState('');
+        const [newProjMaterialIds, setNewProjMaterialIds] = useState([]);
         const [draftSteps, setDraftSteps] = useState([]);
         const projCoverInputRef = useRef(null);
 
         const [editingStepKey, setEditingStepKey] = useState(null);
         const [editingStepText, setEditingStepText] = useState('');
+
+        // Модальное окно полного редактирования проекта
+        const [openedProjectId, setOpenedProjectId] = useState(null);
+        const [editProjForm, setEditProjForm] = useState(null);
+        const editProjCoverInputRef = useRef(null);
+
+        const openProjectEditor = (project) => {
+          setOpenedProjectId(project.id);
+          setEditProjForm({
+            id: project.id,
+            title: project.title || '',
+            type: project.type || CRAFT_CATEGORIES[0],
+            status: project.status || 'В работе',
+            goal: project.goal || '',
+            coverUrl:
+              project.coverUrl ||
+              generateFutureItemCover({ title: project.title, category: project.type }),
+            materialIds: Array.isArray(project.materialIds) ? [...project.materialIds] : [],
+            steps: Array.isArray(project.steps) ? project.steps : []
+          });
+        };
+
+        const handleEditProjCoverUpload = async (e) => {
+          const file = e.target.files?.[0];
+          if (!file || !editProjForm) return;
+          try {
+            const compressed = await compressImageFile(file, 800);
+            let finalUrl = compressed.dataUrl;
+            if (supabase && session?.user) {
+              const path = `${session.user.id}/proj_${Date.now()}.jpg`;
+              const { error } = await supabase.storage
+                .from('workshop-photos')
+                .upload(path, compressed.blob, { contentType: 'image/jpeg' });
+              if (!error) {
+                const { data } = supabase.storage.from('workshop-photos').getPublicUrl(path);
+                finalUrl = data.publicUrl;
+              }
+            }
+            setEditProjForm((prev) => ({ ...prev, coverUrl: finalUrl }));
+          } catch {
+            showToast('Не удалось загрузить обложку');
+          }
+        };
+
+        const handleSaveEditedProject = (e) => {
+          e.preventDefault();
+          if (!editProjForm || !editProjForm.title.trim()) return;
+          runOnce(async () => {
+            const updatedProject = {
+              ...editProjForm,
+              title: editProjForm.title.trim(),
+              goal: (editProjForm.goal || '').trim()
+            };
+            setProjects((prev) =>
+              prev.map((p) => (p.id === updatedProject.id ? { ...p, ...updatedProject } : p))
+            );
+            await syncProjectToCloud(updatedProject);
+            setOpenedProjectId(null);
+            setEditProjForm(null);
+            showToast('Изменения проекта сохранены');
+          });
+        };
 
         const handleProjTitleChange = (val) => {
           setNewProjTitle(val);
@@ -1418,51 +1644,23 @@
               )
               .sort((a, b) => (b.usage_count || 0) - (a.usage_count || 0))
           );
-
-          if (supabase && session?.user) {
-            try {
-              const existing = stepTemplates.find(
-                (t) => t.category === category && t.title.toLowerCase() === title.toLowerCase()
-              );
-              if (existing?.id) {
-                await supabase
-                  .from('step_templates')
-                  .update({ usage_count: (existing.usage_count || 1) + 1 })
-                  .eq('id', existing.id);
-              }
-            } catch {}
-          }
         };
 
         const saveNewTemplateToSharedDb = async (category, title) => {
           const cleanTitle = normalizeStepTitle(title);
           if (!cleanTitle) return;
-
           const alreadyExists = stepTemplates.some(
             (t) => t.category === category && t.title.toLowerCase() === cleanTitle.toLowerCase()
           );
           if (alreadyExists) return;
-
-          let insertedRecord = {
+          const insertedRecord = {
             id: 'tpl_' + Date.now(),
             category,
             title: cleanTitle,
             usage_count: 1
           };
-
-          if (supabase && session?.user) {
-            try {
-              const { data } = await supabase
-                .from('step_templates')
-                .insert([{ category, title: cleanTitle, usage_count: 1 }])
-                .select()
-                .single();
-              if (data) insertedRecord = data;
-            } catch {}
-          }
-
           setStepTemplates((prev) => [insertedRecord, ...prev]);
-          showToast(`Этап «${cleanTitle}» сохранён в общую базу`);
+          showToast(`Этап «${cleanTitle}» сохранён в базу шаблонов`);
         };
 
         const addDraftStep = (title, fromExistingTemplate = false) => {
@@ -1503,7 +1701,7 @@
               type: dbType,
               status: newProjStatus,
               goal: newProjGoal.trim(),
-              material_ids: [],
+              material_ids: newProjMaterialIds,
               steps: draftSteps
             };
 
@@ -1530,7 +1728,7 @@
               status: newProjStatus,
               goal: newProjGoal.trim(),
               coverUrl: finalCover,
-              materialIds: [],
+              materialIds: newProjMaterialIds,
               steps: draftSteps,
               photos: []
             };
@@ -1539,6 +1737,7 @@
             setNewProjTitle('');
             setNewProjGoal('');
             setNewProjCover('');
+            setNewProjMaterialIds([]);
             setDraftSteps([]);
             setIsCreatingProject(false);
             showToast('Проект сохранён');
@@ -1546,8 +1745,67 @@
           });
         };
 
+        const createProjectDirectlyFromIdea = (idea) => {
+          runOnce(async () => {
+            const category = idea.category || CRAFT_CATEGORIES[0];
+            const stepsArr = (idea.steps || []).map((st, idx) => ({
+              id: `st_${Date.now()}_${idx}`,
+              text: st,
+              done: false
+            }));
+            const linkedIds = Array.isArray(idea.materialIds) ? idea.materialIds : [];
+            const dbType = normalizeProjectTypeForDb(category);
+
+            const payload = {
+              user_id: session?.user?.id,
+              title: idea.title,
+              type: dbType,
+              status: 'В планах',
+              goal: idea.summary || '',
+              material_ids: linkedIds,
+              steps: stepsArr
+            };
+
+            let projectId = 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5);
+            if (supabase && session?.user) {
+              const { data, error } = await supabase
+                .from('projects')
+                .insert([payload])
+                .select()
+                .single();
+              if (error) {
+                showToast('Ошибка создания проекта: ' + error.message);
+                return;
+              }
+              if (data) projectId = data.id;
+            }
+
+            const newProject = {
+              id: projectId,
+              title: idea.title,
+              type: category,
+              status: 'В планах',
+              goal: idea.summary || '',
+              coverUrl:
+                (ideaImagesMap[idea.id]?.[0]?.url) ||
+                generateFutureItemCover({ title: idea.title, category }),
+              materialIds: linkedIds,
+              steps: stepsArr,
+              photos: []
+            };
+
+            setProjects((prev) => [newProject, ...prev]);
+            showToast('Идея перенесена в «Проекты» с этапами и материалами');
+            setActiveTab('projects');
+          });
+        };
+
         const deleteProjectItem = async (projectId) => {
           setProjects((prev) => prev.filter((p) => p.id !== projectId));
+          if (openedProjectId === projectId) {
+            setOpenedProjectId(null);
+            setEditProjForm(null);
+          }
           if (supabase && session?.user) {
             try {
               const { error } = await supabase
@@ -1945,7 +2203,7 @@
         };
 
         // ====================================================================
-        // ИДЕИ ИЗ ЗАПАСОВ: ПОИСК В ИНТЕРНЕТЕ + ГЕНЕРАЦИЯ ГИПЕРРЕАЛИСТИЧНЫХ ИЗДЕЛИЙ
+        // ИДЕИ ИЗ ЗАПАСОВ: ТОЧНЫЙ ПОДБОР ПОД ВЫБРАННЫЙ МАТЕРИАЛ + ЭТАПЫ
         // ====================================================================
         const [selectedStashIds, setSelectedStashIds] = useState([]);
         const [ideaTopicQuery, setIdeaTopicQuery] = useState('');
@@ -1955,15 +2213,14 @@
         const [ideaImagesMap, setIdeaImagesMap] = useState({});
         const [generatingImageForIdeaId, setGeneratingImageForIdeaId] = useState(null);
 
-        const buildSearchLinksForIdea = (title, mats) => {
-          const queryText = `${title} ${mats.slice(0, 2).join(' ')} мастер класс идея`.trim();
-          const encoded = encodeURIComponent(queryText);
+        const buildSearchLinksForIdea = (searchKeyword, mats) => {
+          const matQuery = mats.slice(0, 2).join(' ');
+          const exactQuery = `${searchKeyword} из ${matQuery}`.trim();
+          const encoded = encodeURIComponent(`${exactQuery} мастер класс`);
           return {
-            queryText,
+            queryText: exactQuery,
             googleUrl: `https://www.google.com/search?q=${encoded}`,
-            pinterestUrl: `https://ru.pinterest.com/search/pins/?q=${encodeURIComponent(
-              `${title} ${mats.slice(0, 2).join(' ')}`
-            )}`,
+            pinterestUrl: `https://ru.pinterest.com/search/pins/?q=${encodeURIComponent(exactQuery)}`,
             yandexUrl: `https://yandex.ru/search/?text=${encoded}`
           };
         };
@@ -1998,13 +2255,15 @@
                     return {
                       id: item.id || `ext_idea_${idx}_${Date.now()}`,
                       title: item.title || 'Изделие из запасов',
+                      category: item.category || CRAFT_CATEGORIES[0],
                       summary: item.summary || 'Идея подобрана под имеющиеся запасы.',
                       sourceLabel:
                         item.sourceLabel ||
                         (workflowMode === 'hyperreal'
-                          ? 'Генерация гиперреалистичного изделия'
+                          ? 'Гиперреализм по названию'
                           : 'Открытые источники в интернете'),
                       usedMaterials: matsArr,
+                      materialIds: sourceMats.map((m) => m.id),
                       steps:
                         Array.isArray(item.steps) && item.steps.length
                           ? item.steps
@@ -2025,57 +2284,63 @@
               {
                 id: 'idea_empty_' + Date.now(),
                 title: fallbackTitle,
+                category: CRAFT_CATEGORIES[1],
                 summary:
-                  'Добавьте материалы во вкладке «Мои материалы», чтобы подбирать идеи строго под ваши запасы.',
-                sourceLabel:
-                  workflowMode === 'hyperreal'
-                    ? 'Генерация гиперреалистичного изделия'
-                    : 'Поиск в открытых источниках',
-                usedMaterials: ['Запасы мастерской'],
+                  'Добавьте материалы во вкладке «Мои материалы», чтобы подбор строился точно по вашим запасам.',
+                sourceLabel: 'Нужны материалы на складе',
+                usedMaterials: ['Склад пока пуст'],
+                materialIds: [],
                 steps: [
                   'Добавить материалы на склад',
-                  'Выбрать позиции и перейти к поиску идей или генерации фото изделия'
+                  'Отметить конкретные позиции галочками и нажать «Подобрать идеи»'
                 ],
                 searchLinks: buildSearchLinksForIdea(fallbackTitle, [])
               }
             ];
           }
 
-          const list = sourceMats.slice(0, 6).map((mat, idx) => {
-            const tpl = OPEN_IDEA_TEMPLATES[idx % OPEN_IDEA_TEMPLATES.length];
-            const companions = sourceMats
-              .filter((m) => m.id !== mat.id)
-              .slice(0, 2)
-              .map((m) => m.name);
-            const title = cleanTopic
-              ? `${cleanTopic} — из «${mat.name}»`
-              : `${tpl.titlePrefix}: «${mat.name}»${mat.color ? ` (${mat.color})` : ''}`;
-            const usedMaterials = [mat.name, ...companions];
+          const results = [];
+          const usedTitles = new Set();
 
-            return {
-              id: `idea_${mat.id}_${idx}_${Date.now()}`,
-              title,
-              summary: `${tpl.technique}. Можно выполнить из имеющихся запасов.`,
-              sourceLabel:
-                workflowMode === 'hyperreal'
-                  ? 'Гиперреалистичный образ по названию'
-                  : tpl.sourceLabel,
-              usedMaterials,
-              steps: tpl.steps,
-              searchLinks: buildSearchLinksForIdea(title, usedMaterials)
-            };
+          // Подбираем идеи точно по профилю каждого выбранного материала
+          sourceMats.slice(0, 5).forEach((mat, idx) => {
+            const profile = detectMaterialProfile(mat);
+            const catalogEntries = MATERIAL_IDEA_CATALOG[profile] || MATERIAL_IDEA_CATALOG.general;
+
+            catalogEntries.forEach((entry, subIdx) => {
+              const title = cleanTopic
+                ? `${cleanTopic} из «${mat.name}»${mat.color ? ` (${mat.color})` : ''}`
+                : `${entry.itemName} из «${mat.name}»${mat.color ? ` (${mat.color})` : ''}`;
+
+              if (usedTitles.has(title)) return;
+              usedTitles.add(title);
+
+              // Берём в пару материалы, которые сочетаются с основным
+              const companions = sourceMats
+                .filter((other) => other.id !== mat.id)
+                .slice(0, 2);
+
+              const usedMaterials = [mat.name, ...companions.map((c) => c.name)];
+              const materialIds = [mat.id, ...companions.map((c) => c.id)];
+
+              results.push({
+                id: `idea_${mat.id}_${idx}_${subIdx}_${Date.now()}`,
+                title,
+                category: entry.category,
+                summary: `${entry.summary} Основной материал: ${mat.name} (${mat.quantity} ${mat.unit}).`,
+                sourceLabel:
+                  workflowMode === 'hyperreal'
+                    ? `Гиперреализм • ${entry.category}`
+                    : `Точный подбор под «${mat.name}»`,
+                usedMaterials,
+                materialIds,
+                steps: entry.steps,
+                searchLinks: buildSearchLinksForIdea(cleanTopic || entry.searchKeyword, usedMaterials)
+              });
+            });
           });
 
-          const lowerQ = cleanTopic.toLowerCase();
-          const filtered = lowerQ
-            ? list.filter(
-                (it) =>
-                  it.title.toLowerCase().includes(lowerQ) ||
-                  it.usedMaterials.some((um) => um.toLowerCase().includes(lowerQ))
-              )
-            : list;
-
-          return filtered.length > 0 ? filtered : list;
+          return results.slice(0, 6);
         };
 
         const handleGenerateIdeasFromStash = async () => {
@@ -2086,9 +2351,9 @@
             const nextIdeas = await buildIdeasFromInventory(chosen, ideaTopicQuery, ideaWorkflow);
             setGeneratedIdeas(nextIdeas);
             showToast(
-              ideaWorkflow === 'hyperreal'
-                ? `Подготовлено идей для гиперреалистичной генерации: ${nextIdeas.length}`
-                : `Подобрано идей из открытых источников: ${nextIdeas.length}`
+              chosen.length > 0
+                ? `Подобрано идей под выбранные материалы (${chosen.length}): ${nextIdeas.length}`
+                : `Подобрано идей по всему складу: ${nextIdeas.length}`
             );
           } finally {
             setIsFindingIdeas(false);
@@ -2099,7 +2364,7 @@
           if (generatingImageForIdeaId === idea.id) return;
           if (!IMAGE_GEN_ENDPOINT) {
             showToast(
-              'Укажите IMAGE_GEN_ENDPOINT в window.__ENV__ для генерации гиперреалистичных изображений или откройте референсы в интернете.'
+              'Укажите IMAGE_GEN_ENDPOINT в window.__ENV__ для генерации гиперреалистичных фото или откройте точные референсы в Pinterest / Google.'
             );
             return;
           }
@@ -2794,6 +3059,40 @@
                         </div>
                       </div>
 
+                      {/* Привязка материалов со склада при создании */}
+                      {materials.length > 0 && (
+                        <div className="bg-[#FAF7F2] p-4 rounded-2xl border border-[#EFE8DC] space-y-2">
+                          <span className="text-xs font-bold text-[#5C5449]">
+                            Привязать материалы со склада ({newProjMaterialIds.length})
+                          </span>
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-36 overflow-y-auto">
+                            {materials.map((m) => {
+                              const checked = newProjMaterialIds.includes(m.id);
+                              return (
+                                <label
+                                  key={m.id}
+                                  className="flex items-center gap-2 bg-white px-3 py-1.5 rounded-xl border border-[#EFE8DC] cursor-pointer text-xs"
+                                >
+                                  <input
+                                    type="checkbox"
+                                    checked={checked}
+                                    onChange={() =>
+                                      setNewProjMaterialIds((prev) =>
+                                        checked ? prev.filter((id) => id !== m.id) : [...prev, m.id]
+                                      )
+                                    }
+                                  />
+                                  <span className="font-medium truncate">{m.name}</span>
+                                  <span className="text-[#7A6F61] ml-auto shrink-0">
+                                    {m.quantity} {m.unit}
+                                  </span>
+                                </label>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      )}
+
                       <div className="bg-[#FAF7F2] p-4 rounded-2xl border border-[#EFE8DC] space-y-3">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <span className="text-xs font-bold text-[#5C5449]">
@@ -2925,27 +3224,46 @@
                         const coverSrc =
                           p.coverUrl ||
                           generateFutureItemCover({ title: p.title, category: p.type });
+                        const linkedMats = materials.filter((m) =>
+                          (p.materialIds || []).includes(m.id)
+                        );
 
                         return (
                           <div
                             key={p.id}
                             className="bg-white rounded-3xl border border-[#E8E0D4] overflow-hidden shadow-sm space-y-4"
                           >
-                            <img
-                              src={coverSrc}
-                              alt={p.title}
-                              className="w-full h-36 object-cover bg-[#FAF7F2]"
-                            />
+                            <div
+                              onClick={() => openProjectEditor(p)}
+                              className="relative cursor-pointer group"
+                            >
+                              <img
+                                src={coverSrc}
+                                alt={p.title}
+                                className="w-full h-36 object-cover bg-[#FAF7F2]"
+                              />
+                              <span className="absolute bottom-2 right-2 px-2.5 py-1 rounded-lg bg-[#2D2A26]/85 text-white text-[10px] font-bold">
+                                ✎ Редактировать проект
+                              </span>
+                            </div>
 
                             <div className="px-5 pb-5 space-y-4">
                               <div className="flex items-center justify-between gap-2">
                                 <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-[#2D2A26] text-white">
                                   {p.type} • {p.status}
                                 </span>
-                                <div className="flex items-center gap-2">
+                                <div className="flex items-center gap-1.5">
                                   <span className="text-xs font-bold text-[#C85A32]">
                                     {done}/{steps.length} ({pct}%)
                                   </span>
+                                  <button
+                                    type="button"
+                                    onClick={() => openProjectEditor(p)}
+                                    title="Редактировать проект"
+                                    className="px-2 py-0.5 rounded-lg bg-[#F5F0E6] text-[#2D2A26] text-xs font-bold"
+                                  >
+                                    ✎
+                                  </button>
                                   <button
                                     type="button"
                                     onClick={() => deleteProjectItem(p.id)}
@@ -2957,8 +3275,27 @@
                                 </div>
                               </div>
 
-                              <h3 className="text-lg font-bold">{p.title}</h3>
+                              <h3
+                                onClick={() => openProjectEditor(p)}
+                                className="text-lg font-bold cursor-pointer hover:text-[#C85A32]"
+                              >
+                                {p.title}
+                              </h3>
                               {p.goal && <p className="text-sm text-[#6E655A]">{p.goal}</p>}
+
+                              {/* Привязанные материалы со склада */}
+                              {linkedMats.length > 0 && (
+                                <div className="flex flex-wrap gap-1.5">
+                                  {linkedMats.map((lm) => (
+                                    <span
+                                      key={lm.id}
+                                      className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#EEF4F0] text-[#3E5247] border border-[#5B7065]/20"
+                                    >
+                                      🧶 {lm.name} ({lm.quantity} {lm.unit})
+                                    </span>
+                                  ))}
+                                </div>
+                              )}
 
                               <div className="w-full h-2.5 bg-[#E6DDD0] rounded-full overflow-hidden">
                                 <div
@@ -3063,6 +3400,211 @@
                           </div>
                         );
                       })}
+                    </div>
+                  )}
+
+                  {/* МОДАЛЬНОЕ ОКНО ПОЛНОГО РЕДАКТИРОВАНИЯ ПРОЕКТА */}
+                  {openedProjectId && editProjForm && (
+                    <div
+                      onClick={() => {
+                        setOpenedProjectId(null);
+                        setEditProjForm(null);
+                      }}
+                      className="fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center p-4"
+                    >
+                      <form
+                        onSubmit={handleSaveEditedProject}
+                        onClick={(e) => e.stopPropagation()}
+                        className="max-w-xl w-full bg-white rounded-3xl border border-[#E8E0D4] shadow-2xl overflow-hidden max-h-[92vh] overflow-y-auto p-6 space-y-4"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <h2 className="text-lg font-bold">Редактирование проекта</h2>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setOpenedProjectId(null);
+                              setEditProjForm(null);
+                            }}
+                            className="px-2.5 py-1 rounded-xl bg-[#F5F0E6] text-xs font-bold"
+                          >
+                            ✕
+                          </button>
+                        </div>
+
+                        <div className="space-y-2">
+                          <img
+                            src={editProjForm.coverUrl}
+                            alt={editProjForm.title}
+                            className="w-full h-40 object-cover rounded-2xl border border-[#E8E0D4] bg-[#FAF7F2]"
+                          />
+                          <div className="flex flex-wrap gap-2">
+                            <button
+                              type="button"
+                              onClick={() => editProjCoverInputRef.current?.click()}
+                              className="px-3 py-1.5 rounded-xl bg-[#FAF7F2] border border-[#DCD2C2] text-xs font-bold"
+                            >
+                              📷 Загрузить обложку
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setEditProjForm((prev) => ({
+                                  ...prev,
+                                  coverUrl: generateFutureItemCover({
+                                    title: prev.title,
+                                    category: prev.type
+                                  })
+                                }))
+                              }
+                              className="px-3 py-1.5 rounded-xl bg-[#5B7065] text-white text-xs font-bold"
+                            >
+                              ✨ Обновить обложку
+                            </button>
+                            <input
+                              ref={editProjCoverInputRef}
+                              type="file"
+                              accept="image/*"
+                              onChange={handleEditProjCoverUpload}
+                              className="hidden"
+                            />
+                          </div>
+                        </div>
+
+                        <div>
+                          <label className="block text-xs font-semibold text-[#5C5449] mb-1">
+                            Название проекта
+                          </label>
+                          <input
+                            type="text"
+                            required
+                            value={editProjForm.title}
+                            onChange={(e) =>
+                              setEditProjForm((prev) => ({ ...prev, title: e.target.value }))
+                            }
+                            className="w-full px-3.5 py-2 rounded-xl bg-[#FAF7F2] border border-[#DCD2C2] text-sm font-bold"
+                          />
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                          <div>
+                            <label className="block text-xs font-semibold text-[#5C5449] mb-1">
+                              Статус
+                            </label>
+                            <select
+                              value={editProjForm.status}
+                              onChange={(e) =>
+                                setEditProjForm((prev) => ({ ...prev, status: e.target.value }))
+                              }
+                              className="w-full px-3 py-2 rounded-xl bg-[#FAF7F2] border border-[#DCD2C2] text-sm"
+                            >
+                              <option value="В планах">В планах</option>
+                              <option value="В работе">В работе</option>
+                              <option value="Завершено">Завершено</option>
+                            </select>
+                          </div>
+
+                          <div>
+                            <label className="block text-xs font-semibold text-[#5C5449] mb-1">
+                              Направление
+                            </label>
+                            <select
+                              value={editProjForm.type}
+                              onChange={(e) =>
+                                setEditProjForm((prev) => ({ ...prev, type: e.target.value }))
+                              }
+                              className="w-full px-3 py-2 rounded-xl bg-[#FAF7F2] border border-[#DCD2C2] text-sm"
+                            >
+                              {CRAFT_CATEGORIES.map((cat) => (
+                                <option key={cat} value={cat}>
+                                  {cat}
+                                </option>
+                              ))}
+                            </select>
+                          </div>
+                        </div>
+
+                        <div>
+                          <label className="block text-xs font-semibold text-[#5C5449] mb-1">
+                            Описание / цель
+                          </label>
+                          <textarea
+                            rows={2}
+                            value={editProjForm.goal}
+                            onChange={(e) =>
+                              setEditProjForm((prev) => ({ ...prev, goal: e.target.value }))
+                            }
+                            placeholder="Введите описание или заметку к проекту"
+                            className="w-full px-3.5 py-2 rounded-xl bg-[#FAF7F2] border border-[#DCD2C2] text-sm"
+                          />
+                        </div>
+
+                        <div>
+                          <label className="block text-xs font-semibold text-[#5C5449] mb-1.5">
+                            Материалы со склада ({editProjForm.materialIds.length})
+                          </label>
+                          {materials.length === 0 ? (
+                            <p className="text-xs text-[#7A6F61]">На складе пока нет материалов.</p>
+                          ) : (
+                            <div className="space-y-1.5 max-h-40 overflow-y-auto bg-[#FAF7F2] p-2.5 rounded-2xl border border-[#EFE8DC]">
+                              {materials.map((m) => {
+                                const checked = editProjForm.materialIds.includes(m.id);
+                                return (
+                                  <label
+                                    key={m.id}
+                                    className="flex items-center gap-2 bg-white px-3 py-1.5 rounded-xl border border-[#EFE8DC] cursor-pointer text-xs"
+                                  >
+                                    <input
+                                      type="checkbox"
+                                      checked={checked}
+                                      onChange={() =>
+                                        setEditProjForm((prev) => ({
+                                          ...prev,
+                                          materialIds: checked
+                                            ? prev.materialIds.filter((id) => id !== m.id)
+                                            : [...prev.materialIds, m.id]
+                                        }))
+                                      }
+                                    />
+                                    <span className="font-semibold">{m.name}</span>
+                                    <span className="text-[#7A6F61] ml-auto">
+                                      {m.quantity} {m.unit}
+                                    </span>
+                                  </label>
+                                );
+                              })}
+                            </div>
+                          )}
+                        </div>
+
+                        <div className="flex items-center justify-between pt-3 border-t border-[#EFE8DC]">
+                          <button
+                            type="button"
+                            onClick={() => deleteProjectItem(editProjForm.id)}
+                            className="px-4 py-2 rounded-xl bg-[#FDF0ED] text-[#B23A24] text-xs font-bold"
+                          >
+                            Удалить проект
+                          </button>
+                          <div className="flex gap-2">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setOpenedProjectId(null);
+                                setEditProjForm(null);
+                              }}
+                              className="px-4 py-2 rounded-xl bg-[#F5F0E6] text-xs font-bold text-[#5C5449]"
+                            >
+                              Отмена
+                            </button>
+                            <button
+                              type="submit"
+                              disabled={isSavingAction}
+                              className="px-5 py-2 rounded-xl bg-[#C85A32] hover:bg-[#B24C27] disabled:opacity-50 text-white text-xs font-bold"
+                            >
+                              {isSavingAction ? 'Сохранение...' : 'Сохранить'}
+                            </button>
+                          </div>
+                        </div>
+                      </form>
                     </div>
                   )}
                 </div>
@@ -3413,7 +3955,7 @@
                   <div className="bg-white rounded-3xl border border-[#E8E0D4] p-5 space-y-4 h-fit">
                     <h2 className="text-lg font-bold">Идеи из запасов</h2>
                     <p className="text-xs text-[#7A6F61]">
-                      Выберите режим: подтянуть идеи из интернета под ваши запасы или сгенерировать гиперреалистичное изделие по названию.
+                      Отметьте конкретные материалы со склада — справа появятся только те изделия, которые реально из них сделать, с подходящими этапами и точным поиском.
                     </p>
 
                     <div className="flex bg-[#F5F0E6] p-1 rounded-2xl">
@@ -3445,7 +3987,7 @@
                       type="text"
                       value={ideaTopicQuery}
                       onChange={(e) => setIdeaTopicQuery(e.target.value)}
-                      placeholder="Какое изделие или тему ищем / снимаем (брошь, шкатулка...)"
+                      placeholder="Уточнить изделие (необязательно: брошь, шкатулка, шарф...)"
                       className="w-full px-3 py-2 rounded-xl bg-[#FAF7F2] border border-[#DCD2C2] text-xs sm:text-sm"
                     />
 
@@ -3486,115 +4028,139 @@
                     >
                       {isFindingIdeas
                         ? 'Подбираем...'
-                        : ideaWorkflow === 'hyperreal'
-                        ? 'Подобрать идеи для гиперреализма'
-                        : 'Найти идеи в интернете под запасы'}
+                        : selectedStashIds.length > 0
+                        ? `Подобрать идеи под выбранные (${selectedStashIds.length})`
+                        : 'Подобрать идеи по всему складу'}
                     </button>
                   </div>
 
                   <div className="space-y-4">
-                    {generatedIdeas.map((idea) => {
-                      const variants = ideaImagesMap[idea.id] || [];
-                      const latestImg = variants[0];
-                      const promptText = buildHyperrealisticPrompt(idea);
-                      const isBusy = generatingImageForIdeaId === idea.id;
-                      const links =
-                        idea.searchLinks || buildSearchLinksForIdea(idea.title, idea.usedMaterials);
+                    {generatedIdeas.length === 0 ? (
+                      <div className="bg-white rounded-3xl border border-[#E8E0D4] p-8 text-center space-y-2">
+                        <p className="text-sm font-bold">Выберите материалы слева</p>
+                        <p className="text-xs text-[#7A6F61]">
+                          Здесь появятся конкретные изделия под выбранные запасы и пошаговый план их создания.
+                        </p>
+                      </div>
+                    ) : (
+                      generatedIdeas.map((idea) => {
+                        const variants = ideaImagesMap[idea.id] || [];
+                        const latestImg = variants[0];
+                        const promptText = buildHyperrealisticPrompt(idea);
+                        const isBusy = generatingImageForIdeaId === idea.id;
+                        const links =
+                          idea.searchLinks || buildSearchLinksForIdea(idea.title, idea.usedMaterials);
 
-                      return (
-                        <div
-                          key={idea.id}
-                          className="bg-white rounded-3xl border border-[#E8E0D4] p-5 space-y-3"
-                        >
-                          {latestImg && (
-                            <img
-                              src={latestImg.url}
-                              alt={idea.title}
-                              className="w-full h-56 object-cover rounded-2xl border border-[#E8E0D4] bg-[#FAF7F2]"
-                            />
-                          )}
-
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#EEF4F0] text-[#3E5247]">
-                              {idea.sourceLabel}
-                            </span>
-                            {variants.length > 0 && (
-                              <span className="text-xs text-[#7A6F61]">
-                                Фото: {variants.length} (без лимита)
-                              </span>
-                            )}
-                          </div>
-
-                          <h3 className="text-base font-bold">{idea.title}</h3>
-                          <p className="text-xs text-[#6E655A]">{idea.summary}</p>
-
-                          {Array.isArray(idea.usedMaterials) && idea.usedMaterials.length > 0 && (
-                            <div className="flex flex-wrap gap-1.5">
-                              {idea.usedMaterials.map((um, idx) => (
-                                <span
-                                  key={idx}
-                                  className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#FAF7F2] border border-[#E5DCCD] text-[#5C5449]"
-                                >
-                                  {um}
-                                </span>
-                              ))}
-                            </div>
-                          )}
-
-                          <ul className="text-xs space-y-1 bg-[#FAF7F2] p-3 rounded-xl">
-                            {idea.steps.map((s, idx) => (
-                              <li key={idx}>
-                                {idx + 1}. {s}
-                              </li>
-                            ))}
-                          </ul>
-
-                          <div className="flex flex-wrap gap-2 pt-1">
-                            <a
-                              href={links.pinterestUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="px-3 py-1.5 rounded-xl bg-[#FAF7F2] border border-[#DCD2C2] text-xs font-bold text-[#2D2A26] hover:bg-[#F5F0E6]"
-                            >
-                              Pinterest ↗
-                            </a>
-                            <a
-                              href={links.googleUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="px-3 py-1.5 rounded-xl bg-[#FAF7F2] border border-[#DCD2C2] text-xs font-bold text-[#2D2A26] hover:bg-[#F5F0E6]"
-                            >
-                              Google ↗
-                            </a>
-                            <a
-                              href={links.yandexUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="px-3 py-1.5 rounded-xl bg-[#FAF7F2] border border-[#DCD2C2] text-xs font-bold text-[#2D2A26] hover:bg-[#F5F0E6]"
-                            >
-                              Яндекс ↗
-                            </a>
-                          </div>
-
-                          <div className="text-[11px] text-[#7A6F61] bg-[#FAF7F2] p-2.5 rounded-xl border border-dashed border-[#DCD2C2] break-words">
-                            <strong>Промпт гиперреализма (без схем):</strong> {promptText}
-                          </div>
-
-                          <button
-                            type="button"
-                            disabled={isBusy}
-                            onClick={() => handleGenerateHyperrealisticImage(idea)}
-                            className="w-full py-2.5 rounded-xl bg-[#5B7065] hover:bg-[#4B5E54] disabled:opacity-50 text-white text-xs sm:text-sm font-bold"
+                        return (
+                          <div
+                            key={idea.id}
+                            className="bg-white rounded-3xl border border-[#E8E0D4] p-5 space-y-3"
                           >
-                            {isBusy
-                              ? 'Генерируем гиперреалистичное изображение...'
-                              : latestImg
-                              ? 'Сгенерировать ещё гиперреалистичный кадр'
-                              : 'Сгенерировать гиперреалистичное изображение'}
-                          </button>
-                        </div>
-                      );
-                    })}
+                            {latestImg && (
+                              <img
+                                src={latestImg.url}
+                                alt={idea.title}
+                                className="w-full h-56 object-cover rounded-2xl border border-[#E8E0D4] bg-[#FAF7F2]"
+                              />
+                            )}
+
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#EEF4F0] text-[#3E5247]">
+                                {idea.sourceLabel}
+                              </span>
+                              {variants.length > 0 && (
+                                <span className="text-xs text-[#7A6F61]">
+                                  Фото: {variants.length} (без лимита)
+                                </span>
+                              )}
+                            </div>
+
+                            <h3 className="text-base font-bold">{idea.title}</h3>
+                            <p className="text-xs text-[#6E655A]">{idea.summary}</p>
+
+                            {Array.isArray(idea.usedMaterials) && idea.usedMaterials.length > 0 && (
+                              <div className="flex flex-wrap gap-1.5">
+                                {idea.usedMaterials.map((um, idx) => (
+                                  <span
+                                    key={idx}
+                                    className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#FAF7F2] border border-[#E5DCCD] text-[#5C5449]"
+                                  >
+                                    {um}
+                                  </span>
+                                ))}
+                              </div>
+                            )}
+
+                            <div className="bg-[#FAF7F2] p-3 rounded-xl space-y-1">
+                              <p className="text-[11px] font-bold text-[#5C5449] uppercase">
+                                Этапы создания:
+                              </p>
+                              <ul className="text-xs space-y-1">
+                                {idea.steps.map((s, idx) => (
+                                  <li key={idx}>
+                                    {idx + 1}. {s}
+                                  </li>
+                                ))}
+                              </ul>
+                            </div>
+
+                            <div className="flex flex-wrap gap-2 pt-1">
+                              <a
+                                href={links.pinterestUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="px-3 py-1.5 rounded-xl bg-[#FAF7F2] border border-[#DCD2C2] text-xs font-bold text-[#2D2A26] hover:bg-[#F5F0E6]"
+                              >
+                                Pinterest ↗
+                              </a>
+                              <a
+                                href={links.googleUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="px-3 py-1.5 rounded-xl bg-[#FAF7F2] border border-[#DCD2C2] text-xs font-bold text-[#2D2A26] hover:bg-[#F5F0E6]"
+                              >
+                                Google ↗
+                              </a>
+                              <a
+                                href={links.yandexUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="px-3 py-1.5 rounded-xl bg-[#FAF7F2] border border-[#DCD2C2] text-xs font-bold text-[#2D2A26] hover:bg-[#F5F0E6]"
+                              >
+                                Яндекс ↗
+                              </a>
+                            </div>
+
+                            <div className="text-[11px] text-[#7A6F61] bg-[#FAF7F2] p-2.5 rounded-xl border border-dashed border-[#DCD2C2] break-words">
+                              <strong>Промпт гиперреализма (без схем):</strong> {promptText}
+                            </div>
+
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                              <button
+                                type="button"
+                                disabled={isBusy}
+                                onClick={() => handleGenerateHyperrealisticImage(idea)}
+                                className="py-2.5 px-3 rounded-xl bg-[#5B7065] hover:bg-[#4B5E54] disabled:opacity-50 text-white text-xs font-bold"
+                              >
+                                {isBusy
+                                  ? 'Генерация...'
+                                  : latestImg
+                                  ? 'Ещё фото'
+                                  : '📸 Фото изделия'}
+                              </button>
+                              <button
+                                type="button"
+                                disabled={isSavingAction}
+                                onClick={() => createProjectDirectlyFromIdea(idea)}
+                                className="py-2.5 px-3 rounded-xl bg-[#2D2A26] hover:bg-[#1C1A18] disabled:opacity-50 text-white text-xs font-bold"
+                              >
+                                + Создать проект из идеи
+                              </button>
+                            </div>
+                          </div>
+                        );
+                      })
+                    )}
                   </div>
                 </div>
               )}
